@@ -109,7 +109,7 @@ kbd { font: 500 15px/1 var(--text); opacity: .72; }
 .liste .vergleich { padding: 8px 0; border: 0; } .liste .vergleich b { font-size: 21px; }
 .liste small, .quelle { font-size: 15px; line-height: 1.4; opacity: .78; } .quelle a { color: inherit; }
 @media (max-height: 480px) and (min-width: 560px) {
-  body[data-mode=title] .unten { flex-direction: row; max-width: none; align-items: stretch; }
+  body[data-mode=title] .unten { flex-direction: row; max-width: none; align-items: stretch; } body[data-mode=title] .recht { flex-direction: column; justify-content: center; gap: 0; }
   .tafel { gap: 10px; padding-block: 12px; } .tafel > * { max-width: 760px; } .karte { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px 22px; } .karte .bildchen { width: 170px; margin: 0; } .karte > h2:not(.urteil) { flex: 1; font-size: 32px; } .tafel .urteil { font-size: 54px; } .karte .vergleich, .karte .lage, .karte .regel { width: 100%; } .karte .vergleich { padding: 8px 0; } .wahl .antwort { min-height: 56px; } .gross.zahl { font-size: 84px; } .duell { width: 100%; } .duell b { font-size: 84px; } .fuss .knopf { min-height: 52px; }
 }
 .wahlfeld { position: fixed; inset: 0; pointer-events: auto; cursor: pointer; }
@@ -144,6 +144,7 @@ body[data-mode=plan] .kopf { visibility: hidden; }
 .weg { display: grid; gap: 14px; }
 .ziele { list-style: none; padding: 0; display: grid; gap: 7px; font: 600 20px/1.1 var(--schmal); }
 .ziele li { display: flex; align-items: center; gap: 10px; opacity: .75; } .ziele .ja { opacity: 1; } .ziele i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #f2efe880; display: grid; place-items: center; flex: none; } .ziele .ja i { background: var(--gelb); border-color: var(--gelb); color: var(--asphalt); } .ziele svg { width: 17px; height: 17px; }
+.recht { display: flex; gap: 20px; font-size: 15px; text-shadow: 0 1px 9px #000c; } .recht a { color: inherit; padding: 8px 0; }
 .kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .kachel { text-align: left; border: 0; border-radius: 6px; padding: 13px 14px; min-height: 72px; background: #30363b; color: var(--weiss); cursor: pointer; }
 .kachel b { display: flex; align-items: center; gap: 7px; font: 700 22px/1.1 var(--schmal); } .kachel small { font: 500 15px/1.3 var(--text); opacity: .8; } .kachel svg { width: 16px; height: 16px; } .kachel:disabled { background: #282d31; cursor: default; } .kachel:disabled b { opacity: .7; }
@@ -163,7 +164,7 @@ summary { display: flex; justify-content: space-between; gap: 12px; align-items:
 @media (max-width: 370px) { .lauf { gap: 9px; } .kopf { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .punkt { display: none; } }
 @media (max-height: 480px) and (min-width: 560px) {
-  .plan { display: grid; grid-template-columns: 295px 1fr; align-content: start; column-gap: 20px; } .plan header, .plan .kacheln { grid-column: 1 / -1; } .plan .kacheln { grid-template-columns: repeat(3, 1fr); } .plan .karte-stadt { width: 295px; height: 250px; margin: 0; } .riesig { font-size: 48px !important; }
+  .plan { display: grid; grid-template-columns: 295px 1fr; align-content: start; column-gap: 20px; } .plan header, .plan .kacheln, .plan .recht { grid-column: 1 / -1; } .plan .kacheln { grid-template-columns: repeat(3, 1fr); } .plan .karte-stadt { width: 295px; height: 250px; margin: 0; } .riesig { font-size: 48px !important; }
   .bilder { grid-template-columns: repeat(3, 1fr); }
   .tafel.unten { inset: 0 0 0 auto; width: 370px; max-height: none; }
 }
@@ -171,7 +172,7 @@ summary { display: flex; justify-content: space-between; gap: 12px; align-items:
 /* Breites Fenster: Karte links, Weg und Kacheln rechts daneben, das Ganze mittig */
 @media (min-width: 900px) and (min-height: 481px) {
   .plan { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 520px); justify-content: center; align-content: safe center; gap: 24px 32px; }
-  .plan > * { max-width: none; } .plan header { grid-column: 1 / -1; }
+  .plan > * { max-width: none; } .plan header, .plan .recht { grid-column: 1 / -1; }
   .plan .karte-stadt { grid-row: 2 / 4; max-width: none; border-radius: 10px; align-self: start; }
   .plan .knopf.breit { max-width: none; } .plan .kacheln { align-self: end; }
 }

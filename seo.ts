@@ -1,6 +1,7 @@
 // Alles für Suchmaschinen, KI-Suche und Linkvorschau. Vite hängt es beim Build an, siehe vite.config.ts.
 import type { Plugin } from 'vite';
 import { GEPRUEFT, KARTEN, QUELLE } from './src/content/maerz';
+import { LINKS, RECHTSSEITE, RECHTSTEXT } from './recht';
 
 /** Erst nach der Freigabe auf true: Dann entfällt noindex, und robots.txt, sitemap.xml und llms.txt kommen dazu. */
 export const FREIGABE = false;
@@ -12,6 +13,14 @@ const TITEL = 'Knapp. Verkehrsspiel mit Rad, E-Scooter und zu Fuß';
 const TEXT = 'Browserspiel für 10- bis 16-Jährige: mit Rad, E-Scooter und zu Fuß durch die Stadt, Gefahren früh erkennen, die Zeit zurückdrehen. Kostenlos und ohne Konto.';
 const REGELTITEL = 'E-Scooter: neue Regeln ab 1. März 2027';
 const REGELTEXT = 'Was sich am 1. März 2027 für E-Scooter ändert und was verboten bleibt: Gehweg, Radweg, Einbahnstraße, grüner Pfeil, Handy, zu zweit fahren. Mit Bußgeldern und Paragrafen.';
+
+/** Besucherzählung mit Plausible, auf beiden Seiten gleich. Was sie erfasst, steht in recht.ts. */
+const PLAUSIBLE = `<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://data.holtwick.de/js/pa-l9ffLewPLLpTdJYoA5voH.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>`;
 
 const h = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const ld = (o: object) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
@@ -44,6 +53,19 @@ export const startseite = (html: string, frei = FREIGABE) => {
   return frei ? mit.replace('<meta name="robots" content="noindex">', '<meta name="robots" content="max-image-preview:large">') : mit;
 };
 
+const STIL = `<style>
+body { margin: 0; background: #1e2124; color: #f2efe8; font: 17px/1.5 system-ui, sans-serif; }
+main { max-width: 640px; margin: auto; padding: 32px 20px 56px; }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 16px; }
+h2 { font-size: 21px; line-height: 1.3; margin: 0 0 8px; }
+section { border-top: 1px solid #f2efe833; padding: 22px 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0 0 8px; }
+dd { margin: 0; font-weight: 700; }
+p { margin: 0 0 12px; }
+section p, small { margin: 0; }
+a { color: #ffc20e; }
+</style>`;
+
 /** Die Karten aus maerz.ts als Seite, die ohne Skript lesbar ist. */
 export const regelseite = (frei = FREIGABE) => `<!doctype html>
 <html lang="de">
@@ -55,18 +77,8 @@ export const regelseite = (frei = FREIGABE) => `<!doctype html>
 ${kopf(REGELTITEL, REGELTEXT, SEITE + REGELSEITE)}
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 ${ld({ '@type': 'WebPage', name: REGELTITEL, description: REGELTEXT, url: SEITE + REGELSEITE, inLanguage: 'de', dateModified: GEPRUEFT.split('.').reverse().join('-'), citation: QUELLE, isPartOf: { '@type': 'WebSite', name: 'Knapp', url: SEITE } })}
-<style>
-body { margin: 0; background: #1e2124; color: #f2efe8; font: 17px/1.5 system-ui, sans-serif; }
-main { max-width: 640px; margin: auto; padding: 32px 20px 56px; }
-h1 { font-size: 34px; line-height: 1.15; margin: 0 0 16px; }
-h2 { font-size: 21px; line-height: 1.3; margin: 0 0 8px; }
-section { border-top: 1px solid #f2efe833; padding: 22px 0; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0 0 8px; }
-dd { margin: 0; font-weight: 700; }
-p { margin: 0 0 12px; }
-section p, small { margin: 0; }
-a { color: #ffc20e; }
-</style>
+${STIL}
+${PLAUSIBLE}
 </head>
 <body>
 <main>
@@ -81,6 +93,28 @@ ${KARTEN.map((k) => `<section>
 <p>Quelle: <a href="${QUELLE}">Bundesgesetzblatt 2026 I Nr. 32</a>, nachgelesen am ${GEPRUEFT}. Beträge sind Regelsätze. Ersetzt keine Rechtsberatung.</p>
 </section>
 <p><a href="./">Knapp spielen</a>, ein kostenloses Browserspiel über Rad, E-Scooter und Wege zu Fuß. Die Karten gibt es dort auch als <a href="./?scooter">Quiz</a>.</p>
+<p>${LINKS}</p>
+</main>
+</body>
+</html>
+`;
+
+/** Impressum und Datenschutz. Bleibt auch nach der Freigabe auf noindex und zählt keine Besuche. */
+export const rechtsseite = () => `<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e2124">
+<title>Impressum und Datenschutz | Knapp</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+${STIL}
+<style>section p { margin: 0 0 12px; } h2 { margin-top: 24px; }</style>
+</head>
+<body>
+<main>
+${RECHTSTEXT}
 </main>
 </body>
 </html>
@@ -112,10 +146,11 @@ Quelle: [Bundesgesetzblatt 2026 I Nr. 32](${QUELLE}), nachgelesen am ${GEPRUEFT}
 
 export const seo = (): Plugin => ({
   name: 'seo',
-  transformIndexHtml: (html) => startseite(html),
+  // Der Dev-Server zählt nicht mit, auch nicht beim Testen vom Handy im WLAN.
+  transformIndexHtml: (html, ctx) => startseite(ctx.server ? html : html.replace('</head>', () => `${PLAUSIBLE}\n</head>`)),
   generateBundle() {
     const datei = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source });
-    datei(REGELSEITE, regelseite());
+    datei(REGELSEITE, regelseite()); datei(RECHTSSEITE, rechtsseite());
     if (!FREIGABE) return;
     datei('robots.txt', robots()); datei('sitemap.xml', sitemap()); datei('llms.txt', llms());
   },

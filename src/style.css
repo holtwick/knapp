@@ -61,7 +61,7 @@ kbd { font: 500 15px/1 var(--text); opacity: .72; }
 .werte span { display: block; font-size: 15px; opacity: .72; }
 .werte b { font: 700 46px/1 var(--schmal); font-variant-numeric: tabular-nums; }
 .regel { font-size: 19px; line-height: 1.35; max-width: 27em; text-wrap: pretty; }
-.wie { font-size: 17px; opacity: .8; margin-top: 4px; }
+.wie { font-size: 17px; opacity: .8; margin-top: 4px; } .wie a { color: inherit; }
 .warum { font-size: 16px; line-height: 1.5; opacity: .88; max-width: 34em; display: grid; gap: 8px; }
 .warum a { color: inherit; }
 .auf { animation: auf .4s cubic-bezier(.2,.8,.3,1) both; }
@@ -93,6 +93,9 @@ kbd { font: 500 15px/1 var(--text); opacity: .72; }
 .urteil.gut { color: var(--gelb); } .urteil.schlecht { color: var(--rot); }
 .tipp { opacity: .8; }
 .vergleich { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px 0; border-block: 1px solid #f2efe826; }
+.vergleich.eins { grid-template-columns: 1fr; } .vergleich.eins b { opacity: 1; }
+.stapel { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; text-align: left; border: 0; border-radius: 6px; padding: 14px; background: #30363b; color: var(--weiss); cursor: pointer; }
+.stapel b { display: block; font: 700 27px/1.1 var(--schmal); } .stapel small { font: 500 16px/1.3 var(--text); opacity: .8; }
 .vergleich span, .duell span { display: block; font-size: 15px; opacity: .75; }
 .vergleich b { font: 700 25px/1.1 var(--schmal); }
 .vergleich div:first-child b { opacity: .7; }
@@ -109,6 +112,12 @@ kbd { font: 500 15px/1 var(--text); opacity: .72; }
   body[data-mode=title] .unten { flex-direction: row; max-width: none; align-items: stretch; }
   .tafel { gap: 10px; padding-block: 12px; } .tafel > * { max-width: 760px; } .karte { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px 22px; } .karte .bildchen { width: 170px; margin: 0; } .karte > h2:not(.urteil) { flex: 1; font-size: 32px; } .tafel .urteil { font-size: 54px; } .karte .vergleich, .karte .lage, .karte .regel { width: 100%; } .karte .vergleich { padding: 8px 0; } .wahl .antwort { min-height: 56px; } .gross.zahl { font-size: 84px; } .duell { width: 100%; } .duell b { font-size: 84px; } .fuss .knopf { min-height: 52px; }
 }
+.wahlfeld { position: fixed; inset: 0; pointer-events: auto; cursor: pointer; }
+.wahlfeld button { position: absolute; left: -29px; top: -29px; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: none; }
+.wahlfeld button:focus-visible { outline: 4px solid var(--weiss); }
+.wahlfeld ~ .unten { pointer-events: none; } .wahlfeld ~ .unten .knopf { pointer-events: auto; }
+body[data-mode=kreuz] .flaeche::after { content: ''; position: fixed; inset: auto 0 0; height: 190px; background: linear-gradient(transparent, #14171ad9); z-index: -1; pointer-events: none; }
+body[data-mode=kreuz] .flaeche::before { content: ''; position: fixed; inset: 0 0 auto; height: 110px; background: linear-gradient(#14171acc, transparent); z-index: -1; pointer-events: none; }
 /* Kopfzeile unterwegs */
 .kopf { align-items: center; gap: 12px; min-height: 24px; } .kopf > span { flex: 1; white-space: nowrap; }
 .lauf { display: flex; align-items: center; gap: 14px; }

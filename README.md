@@ -4,6 +4,8 @@
 
 Die Karten zu den neuen Scooter-Regeln stehen in `src/content/maerz.ts` und wechseln am 1. März 2027 von selbst von „ab“ auf „seit“. Direkt öffnen: `?scooter`, spätere Fassung ansehen: `?scooter&datum=2027-03-01`.
 
+Zwei weitere Stapel für „Geht das?“, Rad und Schilder, stehen in `src/content/karten.ts`. Die Auswahl öffnet sich über den Stadtplan.
+
 ## Befehle
 
 | Befehl | Zweck |
@@ -16,7 +18,7 @@ Die Karten zu den neuen Scooter-Regeln stehen in `src/content/maerz.ts` und wech
 
 Vor dem Hochladen jede neue Szene am [Prüfkatalog](PRUEFKATALOG.md) prüfen.
 
-Einzelne Fahrten zum Ansehen: `?fahrt=abbieger`, `tuer`, `einfahrt`, `ruhig`, `luecke`, `frei`, `gehweg`, `roller`. `?alles` schaltet alles frei, `?datum=2027-03-01` zeigt die Regeln ab März, `?tempo` die Bilder pro Sekunde.
+Einzelne Fahrten zum Ansehen: `?fahrt=abbieger`, `tuer`, `einfahrt`, `ruhig`, `luecke`, `frei`, `gehweg`, `roller`. Mit Verkehrszeichen und Blaulicht: `schild`, `stopp`, `blaulicht`, `pfeil`, dazu ruhig `schildfrei`, `stoppfrei`, `sirenefern`, `pfeilfrei`. Alle Namen stehen in `src/content/fahrten.ts`. `?alles` schaltet alles frei, `?datum=2027-03-01` zeigt die Regeln ab März, `?tempo` die Bilder pro Sekunde.
 
 ## Als App
 
@@ -39,6 +41,8 @@ Das Spiel lässt sich als PWA installieren und läuft nach dem ersten Laden ohne
 ## Aufbau
 
 - `src/sim`: Simulation ohne Grafik. `scene.ts` enthält die Szene als Daten, `strecke.ts` die Straße mit Autos, Mika, Passanten und Sichtlinien, `world.ts` einen Zeitschritt samt Stopp, `fuss.ts` die Wege zu Fuß, `roller.ts` den Weg des Scooters um den Lieferwagen. Was die Szenen unterscheidet, steht je Szene in `szenen/`.
+- `src/orte`: Szenen an den übrigen Orten (Viertel, Ampel, Markt, Kreisel), je Datei ein Ort. `zeichen.ts` enthält die Kreuzungen, an denen das Schild entscheidet. Schilder, Haltlinien, Sirene und zusätzliche Sichthindernisse stehen je Szene als Daten im `Szenario` (`motor.ts`).
+- `src/sim/kreuzung.ts`: „Ampel aus“. Erzeugt Runden, entscheidet über den Vorrang (Blaulicht, Schild, rechts vor links, Gegenverkehr, Rad neben Abbiegern) und rechnet die Fahrten. Runden mit uneindeutigem Vorrang werden verworfen.
 - `src/sicht.ts`: der Blickwechsel je Szene, von wo bis wo und mit welchen Untertiteln.
 - `src/content/rules.ts`: Regeln mit Paragraf, Link, Gültigkeit und Prüfdatum. Nur nach dem Gesetzestext ändern.
 - `src/content/fahrten.ts`: Texte zu jeder Szene. `wege.ts`: die drei Wege, ihre Mischung und Ziele. `farben.ts`: Farben und ab wann es sie gibt.

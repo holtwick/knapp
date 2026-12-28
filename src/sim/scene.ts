@@ -4,7 +4,8 @@
 export type Kind = 'abbieger' | 'tuer' | 'einfahrt' | 'ruhig' | 'luecke' | 'frei' | 'gehweg' | 'roller' | OrtsKind;
 /** Szenen an den neuen Orten, siehe src/orte/. */
 export type OrtsKind = 'rechtsvor' | 'viertelruhig' | 'zuzweit' | 'scooterruhig' | 'links' | 'licht' | 'lichtan' | 'party' | 'zebra' | 'marktruhig' | 'bus' | 'busruhig' | 'bahn' | 'einebahn' | 'hilfe'
-  | 'lkw' | 'lkwgerade' | 'gruppe' | 'gruen' | 'jonas' | 'falsch' | 'handy' | 'nachrichten' | 'kreisel' | 'kreiselruhig' | 'samir';
+  | 'lkw' | 'lkwgerade' | 'gruppe' | 'gruen' | 'jonas' | 'falsch' | 'handy' | 'nachrichten' | 'kreisel' | 'kreiselruhig' | 'samir'
+  | 'schild' | 'schildfrei' | 'stopp' | 'stoppfrei' | 'blaulicht' | 'sirenefern' | 'pfeil' | 'pfeilfrei';
 export type AltKind = Exclude<Kind, OrtsKind>;
 export interface Parked { y: number; x?: number; kind: 'auto' | 'kombi' | 'van'; color: number }
 

@@ -4,7 +4,8 @@ import { ZUFALL, gerade, mikaVor, nichts, passant, zahl, zeile } from './hilfe';
 import { pfad } from './pfad';
 
 export const C = { halb: 5.1, spur: 1.75, rad: 4.25, quer: 4.6, linie: -8, querLinie: 8.2, querSpur: 2.3 };
-DECKEN.ampel = [];
+/** Die Häuser an den vier Ecken: Wer von der Seite kommt, ist erst kurz vor der Kreuzung zu sehen. */
+DECKEN.ampel = [-1, 1].flatMap((s) => [-1, 1].map((e) => ({ x: s * 70.8, y: e * 64, h: 0, len: 108, wid: 120 })));
 const Y0 = -62, weg = gerade(C.rad, Y0, C.rad, 90), linie = C.linie - Y0;
 const leute: Akteur[] = [passant('Frau', 7.2, -52, 7.2, -14, 1.2, 0x7a5a48, true), passant('Mann', -7, -14, -7, -50, 1.1, 0x4a5a64), passant('Person', 8.2, 14, 8.2, 40, 1.2, 0x5a4a5a)];
 const ROT: [number, number] = [0, 2];
@@ -73,3 +74,61 @@ export const jonas: Bauplan = () => ({
   text: { regel: 'handy', satz: '', recht: '', zitat: '„Ich hab gehupt.“', zitatMika: '„Ich hab gehupt.“', blick: '', zahl: '' },
   werte: () => nichts(''),
 });
+
+/** Grün für dich, und irgendwo eine Sirene. nah: Der Rettungswagen kommt von rechts über die Kreuzung, sonst fährt er zwei Straßen weiter. */
+const sirene = (nah: boolean): Bauplan => () => {
+  const ich = C.querSpur - Y0, ab = ich - 37, er = 80 - C.rad;
+  const seit = (o: O) => o.x[1];
+  return {
+    ort: 'ampel', unterwegs: 'rad', pfad: () => weg, fahrt: () => RAD, dreh: 1.0, gefahr: nah ? 0 : undefined, rewind: 6, ampel: () => [2, 0],
+    akteure: [...(nah ? [{ name: 'Rettungswagen', art: 'rettung', farbe: 0xf4f1ea, pfad: gerade(80, C.querSpur, -80, C.querSpur), v: 7.6, treff: { ich, er, ab } } as Akteur] : []), mikaVor('rad', weg, 14, Infinity, 6, [ab + 11, ich + 30]), { name: 'Gegenverkehr', art: 'auto', farbe: 0x59606a, pfad: gerade(-C.spur, 90, -C.spur, -120), v: 8, s0: 0 }, ...leute],
+    fragen: [{ s: 8 }, { s: 32, linien: [zeile('Hörst du das auch?', ['Was denn?', 'Die Sirene?'], ['Na, die Sirene.', 'Irgendwo da drüben.'])] }],
+    // x1: wie lange man sie schon hört, x2: wo du warst, als er über die Kreuzung fuhr
+    dazu: (o, _, __, dt) => { if (o.s > ab) o.x[1] += dt; if (nah && !o.x[2] && o.a[0] > er - 4) o.x[2] = o.s; },
+    sirene: (o) => (seit(o) <= 0 ? null : nah ? { wer: 0, laut: Math.min(1, seit(o) / 1.5) } : { laut: 0.16 * Math.max(0, Math.sin(Math.min(Math.PI, seit(o) * 0.42))), pan: Math.min(1, -0.8 + seit(o) * 0.25) }),
+    hinweis: (o) => (seit(o) <= 0 ? '' : nah ? (seit(o) > 3 ? 'Sirene, ganz nah' : 'Sirene, leise') : seit(o) < 5.5 ? 'Sirene, leise' : ''),
+    over: (o) => (nah && o.los[0] >= 0 && o.a[0] > 80 + 9) || o.s > ich + 9,
+    blick: nah ? {
+      wer: 0, kabine: 'auto', auge: [0.1, -0.37, 1.2], dauer: 5, tempo: 0.8, folge: [[-5, 0, -0.03, 56], [-3.2, 0.3, -0.04, 54], [-1.8, -0.35, -0.05, 56], [-0.5, 'ich', -0.06, 56]],
+      zeilen: [[-4.7, 'Rot. Langsam rein.'], [-3, 'Rechts frei.'], [-1.7, 'Links ist einer durch.']], nach: { ziel: 'ich', neig: -0.05, weit: 46, auge: [0.62, -0.42, 1.24] },
+    } : undefined,
+    text: nah ? {
+      regel: 'blaulicht', satz: 'Du hattest Grün.<br>Er hatte es eilig.', recht: 'Mit Blaulicht und Sirene hat er freie Bahn. Dein Grün zählt dann nicht.', er: 'Seine Augen.',
+      zitat: '„Auf uns wartet jemand.“', zitatMika: '„Auf uns wartet jemand.“', blick: 'Du hast ihn gehört.<br>Drei Sekunden lang.',
+      zahl: 'Zwischen Häusern hört man eine Sirene früh, aber nicht, woher sie kommt.',
+    } : undefined,
+    werte: (o, _, v) => (!nah ? nichts('Die Sirene war zwei Straßen weiter.') : {
+      note: !v.reacted ? 'glueck' : o.x[2] > 0 && o.x[2] <= linie + 0.6 ? 'sauber' : 'knapp', werte: [['Deine Ampel', 'Grün'], ['Wer durfte zuerst?', 'Blaulicht']],
+      wie: !v.reacted ? ZUFALL : o.x[2] > 0 && o.x[2] <= linie + 0.6 ? 'Vor der Linie gewartet, bis er durch war.' : 'Gebremst, aber schon mitten auf der Kreuzung.',
+    }),
+  };
+};
+export const blaulicht = sirene(true), sirenefern = sirene(false);
+
+/** Rot, daneben der grüne Pfeil für Räder. Diesmal bist du die Gefahr. */
+const pfeilFahrt = (kommt: boolean): Bauplan => () => {
+  const y = -6.2, ecke = pfad([[C.rad, Y0], [C.rad, -3.9, 3.2], [70, -3.9]]), ich = y - Y0, da = 4.3 + 6.8, van = { x: C.spur, y: C.linie - 0.6 - 2.8 };
+  const frau: Akteur = { name: 'Fußgängerin', art: 'fuss', farbe: 0x7d4a3a, kleid: 'tasche', pfad: kommt ? gerade(-6.8, y, 9.5, y) : pfad([[-6.8, y], [-7.6, y - 1.5, 1], [-7.6, -44]]), s0: 0.5, v: 1.35, acc: 3, start: (o) => o.s > 21.5, trifft: kommt, kopf: () => -0.5 };
+  return {
+    ort: 'ampel', unterwegs: 'rad', pfad: () => ecke, fahrt: () => RAD, tempo: (o) => (o.s > linie - 11 ? 3.4 : 5), dreh: -0.95, gefahr: kommt ? 0 : undefined, rewind: 5, ampel: () => ROT,
+    schilder: [{ x: 5.96, y: C.linie + 0.34, h: 0, nr: '721', hoch: 2.95, frei: true }], decken: [{ ...van, h: 0, len: 5.6, wid: 2 }],
+    akteure: [frau, mikaVor('rad', ecke, 11, Infinity, 6, [31, ich + 30]), { name: 'Lieferwagen', art: 'van', farbe: 0xc9a23a, pfad: gerade(C.spur, -80, C.spur, 200), s0: 80 + van.y, v: 0, start: () => false }, { name: 'Auto quer', art: 'auto', farbe: 0x3b4a44, pfad: gerade(80, C.querSpur, -80, C.querSpur), s0: -10, v: 8 }, ...leute.slice(1)],
+    fragen: [{ s: 9 }, { s: 30, linien: [zeile('Da ist ein grüner Pfeil.', ['Seh ich.', 'Wo?'], ['Dann rechts rum.', 'Rechts neben dem Rot.'])] }],
+    dazu: (o) => { if (o.steht > 0.25 && o.s > linie - 3.5 && o.s < linie + 0.2) o.x[0] = 1; },
+    erkannt: (o) => kommt && o.s > linie - 13, over: (o) => (kommt && o.a[0] > da + 1.9 && o.s < ich - 0.5) || o.s > ich + 8,
+    blick: kommt ? {
+      wer: 0, auge: [0.1, 0, 1.58], dauer: 4.8, tempo: 0.8, folge: [[-4.8, 0, -0.04, 58], [-3, 1, -0.05, 54], [-1.3, 0.1, -0.05, 58], [-0.6, 'ich', -0.05, 58]],
+      zeilen: [[-4.5, 'Grün. Los.'], [-2.8, 'Einer rollt einfach durch.'], [-0.7, 'Und noch einer.']], nach: { ziel: 'ich', neig: -0.06, weit: 52 },
+    } : undefined,
+    text: kommt ? {
+      regel: 'gruenpfeil', satz: 'Diesmal<br>warst du das Auto.', recht: 'Sie hatte Grün. Du hättest erst anhalten müssen.', zitat: '„Ich hatte Grün.“', zitatMika: '„Ich hatte Grün.“', blick: 'Der Pfeil erlaubt es dir.<br>Aber erst nach ihr.',
+      zahl: 'Der Platz ist der kleinste Abstand zwischen dir und ihr. Der Lieferwagen verdeckt sie, bis sie an ihm vorbei ist.',
+    } : undefined,
+    werte: (o, _, v) => {
+      if (!kommt) return nichts(o.x[0] ? 'Erst gestanden, dann rechts herum. Es kam niemand.' : 'Es kam niemand. Stehen bleiben musst du hier trotzdem.');
+      const note = !v.reacted ? 'glueck' : o.x[0] && o.nah >= 0.5 ? 'sauber' : 'knapp';
+      return { note, werte: [['Wer durfte zuerst?', 'Sie'], ['Platz zu ihr', o.nah > 9 ? 'viel' : `${zahl(o.nah)} m`]], wie: note === 'sauber' ? 'An der Linie gestanden und sie vorbeigelassen.' : note === 'knapp' ? 'Gebremst, aber nicht an der Linie gestanden.' : ZUFALL };
+    },
+  };
+};
+export const pfeil = pfeilFahrt(true), pfeilfrei = pfeilFahrt(false);

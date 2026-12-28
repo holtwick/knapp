@@ -25,10 +25,11 @@ import { Stage } from './view/stage';
 import { type Mix, Sound } from './audio';
 import { UI } from './ui';
 import { neu, tag, tageBis } from './content/maerz';
-import { maerz } from './maerz';
+import { geht, maerz } from './maerz';
+import { GRUND, type Kreuzung, type Lage, fertig as kreuzFertig, heisst, neueKreuzung, neueLage, schicke, stand as gefahren, wartende, weiter as kreuzWeiter } from './sim/kreuzung';
 
 declare const __BUILD__: string;
-type Mode = 'title' | 'ride' | 'freeze' | 'pov' | 'peek' | 'verdict' | 'rewind' | 'result' | 'weiter' | 'plan' | 'farben' | 'steuer' | 'stopp' | 'crash' | 'jonas';
+type Mode = 'title' | 'ride' | 'freeze' | 'pov' | 'peek' | 'verdict' | 'rewind' | 'result' | 'weiter' | 'plan' | 'farben' | 'steuer' | 'stopp' | 'crash' | 'kreuz' | 'jonas';
 // Der Aufbau der Szene blockiert alles andere. Erst das Ladebild zeichnen lassen. Im Hintergrund gibt es kein Bild, dann reicht die Uhr.
 await new Promise<void>((r) => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 200); });
 const canvas = document.getElementById('bild') as HTMLCanvasElement, glare = document.getElementById('glare')!, veil = document.getElementById('veil')!;
@@ -114,7 +115,7 @@ function erlebt(k: Fahrt['kind']) { if (!stand.erlebt.includes(k)) { stand.erleb
 /** Zurück zum Stadtplan, von überall her. */
 function menue(naechster?: WegId) {
   cut = null; clearTimeout(chatUhr); letGo(); ui.leer(); ui.handy(''); ui.lauf(null); ui.zuruf(''); ui.day(''); to('plan');
-  stadtplan(stand, heute, sound.on, { chat: zeigChat, weg: losWeg, scooter: () => scooter(() => menue()), ton: () => { sound.toggle(); ui.ton(sound.on); return sound.on; }, spiel: (s) => ({ galerie: zeigGalerie, duell: losDuell, crash: losCrash, seite: losSeite, farben: zeigFarben })[s]() }, naechster);
+  stadtplan(stand, heute, sound.on, { chat: zeigChat, weg: losWeg, scooter: () => geht(heute, () => menue()), ton: () => { sound.toggle(); ui.ton(sound.on); return sound.on; }, spiel: (s) => ({ galerie: zeigGalerie, duell: losDuell, crash: losCrash, seite: losSeite, kreuzung: losKreuzung, farben: zeigFarben })[s]() }, naechster);
 }
 
 let bilder: Partial<Record<Fahrt['kind'], string>> = {};
@@ -212,6 +213,33 @@ function seiteEnde() {
   tafel({ kopf: 'Seitenwechsel', html: `<div class="karte"><p class="gross zahl">${sicher}</p><h2>${sicher === 0 ? 'Diesmal nicht.' : `${sicher === 1 ? 'Einmal' : `${sicher}-mal`} sicher abgebogen.`}</h2><p class="regel">${neu ? 'Dein neuer Bestwert. ' : stand.seite ? `Dein Bestwert: ${stand.seite}. ` : ''}Das Rad neben dir war da. Zu sehen war es nur mit einem Blick nach rechts.</p></div><div class="fuss"><button class="knopf breit" data-a="nochmal">Nochmal</button><button class="knopf breit still" data-a="plan">Zum Stadtplan</button></div>`, taten: { nochmal: () => { hinaus('morgen'); stage.weg = WEG; sicher = 0; naechsteRunde(); }, plan: () => menue() } });
 }
 const amSteuer = (t: number): State => ({ ...start('abbieger'), t, going: true, turn: true, cs: runde.cs, cv: runde.cv, n: sicher, ry: -400, my: -400 });
+
+// ---------- Ampel aus: Wer fährt zuerst?
+let kreuzung: Kreuzung = neueKreuzung(0), verkehr: Lage = neueLage(kreuzung), geloest = 0, spulen = SPULEN, steht = false;
+const ANSAGE: Record<number, string> = { 0: 'Kein Schild, keine Ampel. Wer fährt zuerst?', 2: 'Einer will links ab. Wer zuerst?', 3: 'Jetzt stehen da Schilder.', 4: 'Diesmal mit Rad.', 6: 'Hörst du das?' };
+function losKreuzung() {
+  tafel({ kopf: 'Ampel aus', rechts: ['Stadtplan', () => menue()], html: `<div class="karte"><h2>Die Ampel ist ausgefallen.</h2><p class="regel">Alle warten auf dich. Tippe an, wer als Nächstes fährt. Die Pfeile zeigen, wohin sie wollen.</p><p class="regel">Ohne Schild gilt rechts vor links. Dreimal kannst du zurückdrehen.</p>${stand.kreuzung ? `<p class="wie">Dein Bestwert: ${stand.kreuzung}</p>` : ''}</div><div class="fuss"><button class="knopf breit" data-a="los">Los</button></div>`, taten: { los: kreuzStart } });
+}
+function kreuzStart() { hinaus('nachmittag'); geloest = 0; spulen = SPULEN; kreuzRunde(neueKreuzung(0)); }
+function kreuzRunde(k: Kreuzung) {
+  kreuzung = k; verkehr = neueLage(k); steht = false; acc = 0; ui.day(`Kreuzung ${geloest + 1}`); ui.lauf({ i: 0, n: 0, spulen }, menue); to('kreuz');
+  ui.kreuzung(k.teile.map(heisst), ANSAGE[geloest] ?? 'Wer fährt zuerst?', (i) => { if (mode === 'kreuz' && !cut) schicke(verkehr, i); });
+}
+function kreuzEnde() {
+  const neu = geloest > stand.kreuzung; if (neu) { stand.kreuzung = geloest; merke(); }
+  ui.leer(); ui.lauf(null); ui.day(''); to('plan');
+  tafel({ kopf: 'Ampel aus', html: `<div class="karte"><p class="gross zahl">${geloest}</p><h2>${geloest === 1 ? 'Eine Kreuzung' : `${geloest} Kreuzungen`} ohne Stau.</h2><p class="regel">${neu ? 'Dein neuer Bestwert. ' : stand.kreuzung ? `Dein Bestwert: ${stand.kreuzung}. ` : ''}Erst Blaulicht, dann Schilder, sonst rechts vor links.</p><p class="wie"><a href="https://www.gesetze-im-internet.de/stvo_2013/__8.html" target="_blank" rel="noopener">§ 8 StVO</a> und <a href="https://www.gesetze-im-internet.de/stvo_2013/__9.html" target="_blank" rel="noopener">§ 9 StVO</a></p></div><div class="fuss"><button class="knopf breit" data-a="nochmal">Nochmal</button><button class="knopf breit still" data-a="plan">Zum Stadtplan</button></div>`, taten: { nochmal: kreuzStart, plan: () => menue() } });
+}
+function kreuzen(dt: number) {
+  for (acc += Math.min(dt, 0.1); acc >= DT && !steht; acc -= DT) if (kreuzWeiter(verkehr, DT)) {
+    steht = true; if ((navigator as any).userActivation?.hasBeenActive) navigator.vibrate?.(70);
+    ui.kreuzStopp(GRUND[verkehr.stopp!.grund], spulen ? 'Zurückdrehen' : 'Weiter', () => { if (cut) return; if (spulen) { spulen--; fade(() => kreuzRunde(kreuzung), 0.2, 0.3); } else fade(kreuzEnde); });
+  }
+  if (kreuzFertig(verkehr) && !cut) { geloest++; fade(() => kreuzRunde(neueKreuzung(geloest)), 0.25, 0.35); }
+  const da = wartende(verkehr), T = kreuzung.teile, p = stage.kreuzung(verkehr, clock, steht ? verkehr.stopp!.j : -1); ui.fahrzeuge(p, T.map((_, i) => !verkehr.stopp && da.includes(i))); glare.style.opacity = '0';
+  const blau = T.findIndex((t) => t.art === 'rettung'), rollen = T.filter((_, i) => verkehr.start[i] >= 0 && gefahren(verkehr, i) > 0.1 && gefahren(verkehr, i) < 40).length;
+  sound.kreuzung(steht ? 0 : rollen, blau < 0 || steht ? 0 : 0.16 / (1 + gefahren(verkehr, blau) / 14));
+}
 
 // ---------- Crashtest
 let versuch: Versuch = { kmh: 50, handy: false, nass: false }, lauf: Lauf = neuerLauf(versuch), laeuft = false, gekracht = false;
@@ -349,6 +377,7 @@ function frame(dt: number) {
   look += ((schaut && !zeichen ? -1 : 0) - look) * (1 - Math.exp(-dt * (calm ? 30 : 9)));
   if (mode === 'steuer' || mode === 'stopp') { steuern(dt); veil.style.opacity = String(clamp(shade, 0, 1)); return; }
   if (mode === 'crash') { crashen(dt); veil.style.opacity = String(clamp(shade, 0, 1)); return; }
+  if (mode === 'kreuz') { kreuzen(dt); veil.style.opacity = String(clamp(shade, 0, 1)); return; }
   if (mode === 'farben') { stage.anprobe(clock, deckt()); glare.style.opacity = '0'; veil.style.opacity = String(clamp(shade, 0, 1)); return; }
   let shown = between(at), her = false, peek = 0, glas = 0, probe = 0, mix: Mix = 'still', push = 0;
 
@@ -470,7 +499,7 @@ if (import.meta.env.DEV) {
     run: (s: number) => { for (let i = 0; i < s * 60; i++) frame(1 / 60); return mode; },
     until: (f: (i: any) => boolean, max = 40) => { for (let i = 0; i < max * 60 && !f((window as any).knapp.info()); i++) frame(1 / 60); return mode; },
     brake: (v: boolean) => { brake = v; }, look: (v: boolean) => { looking = v; },
-    spiele: losEinzel, stop: () => stage.renderer.setAnimationLoop(null), calm: (v: boolean) => { calm = v; }, info: () => ({ spiel, runde, lauf, sicher, stand, ziele: anzahl(stand), mode, at, ...between(at), k: between(at).cs - sTurnStart, reacted, looked }), stage,
+    spiele: losEinzel, kreuz: (n: number) => { geloest = n; spulen = SPULEN; kreuzRunde(neueKreuzung(n)); }, tipp: (i: number) => schicke(verkehr, i), verkehr: () => ({ verkehr, geloest, spulen, steht }), stop: () => stage.renderer.setAnimationLoop(null), calm: (v: boolean) => { calm = v; }, info: () => ({ spiel, runde, lauf, sicher, stand, ziele: anzahl(stand), mode, at, ...between(at), k: between(at).cs - sTurnStart, reacted, looked }), stage,
   };
 }
 console.info(`Knapp ${__BUILD__}`);

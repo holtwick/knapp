@@ -7,6 +7,7 @@ import { glasmauer } from './paint';
 import { LICHT, SUN, buildCity, reflections, stelleHimmel } from './city';
 import type { AltKind } from '../sim/scene';
 import { Ortsbuehne } from './orte/buehne';
+import { type Lage, stand, wo as woK } from '../sim/kreuzung';
 import { type Lauf, MODELL, mitte } from '../sim/crash';
 import { SCHULTER } from '../sim/seite';
 import type { Licht } from '../content/wege';
@@ -211,6 +212,13 @@ export class Stage {
     this.place({ ...st, ry: y }, clock, { her: false, who: 0, opens: 0, look: 0, peek: 0, push: 0, brake: false, lift: 0 }); this.crosser.visible = this.gone.visible = this.her.visible = this.haende.visible = false; for (const o of this.walkers) o.visible = false; this.rider.visible = true;
     this.frei(deckt); cam.position.set(x - 0.4 + Math.sin(a) * 3.1, 1.55, -(y + Math.cos(a) * 3.1)); cam.lookAt(S.bikeX, 0.95, -y); cam.fov = this.fov(44, 40, 66); cam.updateProjectionMatrix();
     this.glare = 0; this.dome.position.set(cam.position.x, 0, cam.position.z); this.renderer.render(this.scene, cam);
+  }
+  /** „Ampel aus“: von oben auf die Kreuzung. Liefert, wo die Fahrzeuge im Bild stehen. */
+  kreuzung(l: Lage, clock: number, dran: number): { x: number; y: number }[] {
+    const scene = this.orte.oben(l, clock, dran), cam = this.cam, H = 62, w = 0.2, halb = Math.atan(15.2 / H), W = window.innerWidth, h = window.innerHeight;
+    cam.clearViewOffset(); cam.position.set(0, H * Math.cos(w), H * Math.sin(w)); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.fov = (2 * Math.atan(Math.tan(halb) / Math.min(1, W / h)) * 180) / Math.PI; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    this.glare = 0; this.dome.position.set(0, 0, 0); this.renderer.render(scene, cam);
+    return l.k.teile.map((t, i) => { const p = woK(t, stand(l, i)), v = new THREE.Vector3(p.x, 0.8, -p.y).project(cam); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * h }; });
   }
   /** Zurück auf die normale Straße. */
   aufraeumen() { this.weg = []; if (this.dummy) this.dummy.visible = this.linie.visible = false; if (this.dritte) this.dritte.visible = false; for (const o of this.walkers) o.visible = true; this.her.rotation.x = 0; this.tick = 0; }

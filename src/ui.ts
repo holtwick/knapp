@@ -86,6 +86,17 @@ export class UI {
     r.classList.toggle('links', side < 0); r.classList.toggle('rechts', side > 0);
     r.style.left = `${side ? (side < 0 ? w : W - w) : Math.min(W - w, Math.max(w, x))}px`; r.style.top = `${Math.max(70 + r.offsetHeight, side ? window.innerHeight * 0.36 : y - 14)}px`;
   }
+  /** „Ampel aus“: Über jedem Fahrzeug liegt eine unsichtbare Taste. Getippt wird, was am nächsten ist. */
+  kreuzung(namen: string[], text: string, tipp: (i: number) => void) {
+    this.set(`<div class="wahlfeld">${namen.map((n, i) => `<button data-i="${i}" aria-label="${n}"></button>`).join('')}</div><div class="mitte"></div><div class="unten"><p class="satz auf">${text}</p></div>`, text);
+    const f = this.body.querySelector<HTMLElement>('.wahlfeld')!;
+    f.addEventListener('click', (e) => {
+      const b = [...f.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]; if (e.detail === 0) { const i = (e.target as HTMLElement).dataset.i; if (i) tipp(Number(i)); return; }
+      const nah = b.map((q) => ({ q, d: Math.hypot(Number(q.dataset.x) - e.clientX, Number(q.dataset.y) - e.clientY) })).sort((a, c) => a.d - c.d)[0]; if (nah && nah.d < 58) tipp(Number(nah.q.dataset.i));
+    });
+  }
+  fahrzeuge(p: { x: number; y: number }[], wartet: boolean[]) { this.body.querySelectorAll<HTMLButtonElement>('.wahlfeld button').forEach((b, i) => { b.disabled = !wartet[i]; b.dataset.x = String(p[i].x); b.dataset.y = String(p[i].y); b.style.transform = `translate(${p[i].x}px,${p[i].y}px)`; }); }
+  kreuzStopp(text: string, knopf: string, go: () => void) { const u = this.body.querySelector('.unten')!; u.innerHTML = `<p class="satz auf">Knapp.</p><p class="klein auf">${text}</p><button class="knopf breit auf">${knopf}</button>`; this.live.textContent = text; this.on('.unten .knopf', go); this.focus('.unten .knopf'); }
   pressed(n: 'look' | 'brake', v: boolean) { this.body.querySelector(`[data-k=${n}]`)?.classList.toggle('an', v); }
 
   freeze(n: number, text: string) {

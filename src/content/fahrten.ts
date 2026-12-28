@@ -3,8 +3,8 @@ import type { Kind } from '../sim/scene';
 
 export interface Fahrt { kind: Kind; spot: number }
 export const ALLE: Kind[] = ['abbieger', 'tuer', 'einfahrt', 'ruhig', 'luecke', 'frei', 'gehweg', 'roller',
-  'rechtsvor', 'zuzweit', 'links', 'lkw', 'gruppe', 'zebra', 'bus', 'bahn', 'falsch', 'handy', 'kreisel', 'samir', 'licht', 'party', 'hilfe', 'jonas',
-  'viertelruhig', 'scooterruhig', 'lkwgerade', 'gruen', 'marktruhig', 'busruhig', 'einebahn', 'nachrichten', 'kreiselruhig', 'lichtan'];
+  'rechtsvor', 'zuzweit', 'links', 'lkw', 'gruppe', 'zebra', 'bus', 'bahn', 'falsch', 'handy', 'kreisel', 'samir', 'licht', 'party', 'hilfe', 'jonas', 'schild', 'stopp', 'blaulicht', 'pfeil',
+  'viertelruhig', 'scooterruhig', 'lkwgerade', 'gruen', 'marktruhig', 'busruhig', 'einebahn', 'nachrichten', 'kreiselruhig', 'lichtan', 'schildfrei', 'stoppfrei', 'sirenefern', 'pfeilfrei'];
 /** er: Diesmal schaut ein Mann, nicht die Fahrerin. */
 export interface Text { regel: string; satz: string; recht: string; zitat: string; zitatMika: string; blick: string; zahl: string; er?: string; knopf?: string }
 

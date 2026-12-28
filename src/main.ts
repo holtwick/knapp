@@ -20,7 +20,7 @@ import { type Blatt, ankunft, duellEnde, farben, galerie, stadtplan, uebergabe }
 import { tafel, verdeckt, zu } from './tafel';
 import { outfit } from './view/bike';
 import { rule } from './content/rules';
-import { HAARE, HAARFARBEN, farbwerte } from './content/farben';
+import { HAARE, HAARFARBEN, HAUT, farbwerte } from './content/farben';
 import { Stage } from './view/stage';
 import { type Mix, Sound } from './audio';
 import { UI } from './ui';
@@ -48,7 +48,7 @@ let dragX = 0, dragAt = 0, autoFrom = 0, autoTo = -1;
 const stand: Stand = lies(hole('knapp.stand'), hole('knapp.fahrten'));
 const merke = () => { if (!wahl.has('alles')) lege('knapp.stand', JSON.stringify(stand)); };
 const wahl = new URLSearchParams(location.search);
-if (stand.haar < 0 || stand.haarfarbe < 0) { const irgendeine = (v: number, n: number) => (v < 0 ? Math.floor(Math.random() * n) : v); stand.haar = irgendeine(stand.haar, HAARE.length); stand.haarfarbe = irgendeine(stand.haarfarbe, HAARFARBEN.length); merke(); }  // beim ersten Start wählt der Zufall
+if (stand.haar < 0 || stand.haarfarbe < 0 || stand.haut < 0) { const irgendeine = (v: number, n: number) => (v < 0 ? Math.floor(Math.random() * n) : v); stand.haar = irgendeine(stand.haar, HAARE.length); stand.haarfarbe = irgendeine(stand.haarfarbe, HAARFARBEN.length); stand.haut = irgendeine(stand.haut, HAUT.length); merke(); }  // beim ersten Start wählt der Zufall
 /** Der heutige Tag. Zum Ansehen der späteren Fassung: ?datum=2027-03-01 */
 const heute = /^\d{4}-\d\d-\d\d$/.test(wahl.get('datum') ?? '') ? wahl.get('datum')! : tag();
 KALENDER.neu = neu(heute); melde(BAUPLAENE);
@@ -163,7 +163,7 @@ function zeigGalerie() {
 }
 function zeigFarben() {
   stage.aufraeumen(); stage.tageszeit('nachmittag'); ui.leer(); to('farben');
-  farben(stand, { waehl: () => { stage.zieheAn(outfit(farbwerte(stand.wahl), stand.haar, HAARFARBEN[stand.haarfarbe][1])); bilder = {}; merke(); }, zu: () => menue() });
+  farben(stand, { waehl: () => { stage.zieheAn(outfit(farbwerte(stand.wahl), stand.haar, HAARFARBEN[stand.haarfarbe][1], HAUT[stand.haut][1])); bilder = {}; merke(); }, zu: () => menue() });
 }
 
 /** Eine Strecke ist geschafft. Einzeln gibt es das Ergebnisblatt, unterwegs nur einen Zuruf, dann geht es weiter. */
@@ -479,7 +479,7 @@ function crashen(dt: number) {
   sound.crash(laeuft ? lauf.v : 0, Math.abs(lauf.front), lauf.bremst && lauf.v > 0.5);
 }
 
-stage.zieheAn(outfit(farbwerte(stand.wahl), stand.haar, HAARFARBEN[stand.haarfarbe][1]));
+stage.zieheAn(outfit(farbwerte(stand.wahl), stand.haar, HAARFARBEN[stand.haarfarbe][1], HAUT[stand.haut][1]));
 const wish = wahl.get('fahrt') as Fahrt['kind'];
 if (ALLE.includes(wish) || (!stand.wege && !stand.erlebt.length)) {
   const einzel = ALLE.includes(wish); if (einzel) fahrt = { kind: wish, spot: 1 };

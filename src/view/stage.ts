@@ -176,7 +176,7 @@ export class Stage {
   /** Seitenwechsel: Du steuerst ihr Auto. blick 0…1: erst in den Spiegel, kurz vor dem Bogen über die Schulter. */
   steuer(st: State, clock: number, blick: number, raeder: { y: number }[], bremst: boolean, ziel?: number) {
     this.place(st, clock, { her: true, who: 0, opens: 0, look: 0, peek: 0, push: 0, brake: false, lift: 0 });
-    if (!this.dritte) { this.dritte = makeRider({ ...MIKA, haar: 0, haarfarbe: 0xc9a05a, coat: 0x3d6048, dark: 0x2f4a38, pack: 0xc8772d, pocket: 0xa86222, helmet: 0xe8e6df, tube: 0x2a2d31 }); this.scene.add(this.dritte); }
+    if (!this.dritte) { this.dritte = makeRider({ ...MIKA, haar: 0, haarfarbe: 0xc9a05a, haut: 0xe3b596, coat: 0x3d6048, dark: 0x2f4a38, pack: 0xc8772d, pocket: 0xa86222, helmet: 0xe8e6df, tube: 0x2a2d31 }); this.scene.add(this.dritte); }
     [this.rider, this.mika, this.dritte].forEach((o, i) => { const r = raeder[i]; o.visible = !!r; if (r) { o.position.set(S.bikeX, 0.092, -r.y); o.rotation.x = 0; o.pose(r.y, r.y * 1.35 + i, Math.sin(r.y * 1.35 + i) * 0.02, 0); } });
     this.crosser.visible = this.haende.visible = false; this.her.stop.visible = bremst; this.gone.visible = false; for (const p of this.passers) p.visible = false;
     const k = st.cs - sTurnStart, c = carAt(st), z = smooth(blick), nah = ziel === undefined ? ramp(k, -9, -3) : 1, into = ramp(k, -5, 0) * (1 - ramp(k, 9.4, 13.5)) * 0.35, cam = this.cam;

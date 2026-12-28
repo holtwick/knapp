@@ -12,5 +12,6 @@ export const FARBEN: Record<Teil, { name: string; farben: [string, number][] }> 
 /** Frisuren, alle von Anfang an. Beim ersten Start wählt der Zufall, danach jede und jeder selbst. */
 export const HAARE = ['Kurz', 'Zopf', 'Lang'] as const;
 export const HAARFARBEN: [string, number][] = [['Schwarz', 0x1d1715], ['Braun', 0x4a2e1e], ['Hellbraun', 0x7a5232], ['Rot', 0x9a4a22], ['Dunkelblond', 0x9a7442], ['Blond', 0xc9a05a]];
+export const HAUT: [string, number][] = [['Sehr hell', 0xe3b596], ['Hell', 0xcf9c78], ['Mittel', 0xb88767], ['Hellbraun', 0x94623f], ['Braun', 0x6b4430], ['Dunkelbraun', 0x452b20]];
 /** Aus der Wahl (Nummern) werden Farbwerte. */
 export const farbwerte = (w: Wahl) => Object.fromEntries(TEILE.map((t) => [t, FARBEN[t].farben[w[t]][1]])) as Record<Teil, number>;

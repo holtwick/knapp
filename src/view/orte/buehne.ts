@@ -1,6 +1,6 @@
 // Zeigt die Szenen an den neuen Orten: stellt alle auf, richtet die Kamera ein und kümmert sich um Licht und Wetter.
 import * as THREE from 'three';
-import { type Akteur, type OrtId, type Ziel, ich, istAuto, istDa, kurve, szenario, wo } from '../../orte/motor';
+import { type Akteur, type OrtId, type Ziel, ich, istAuto, istDa, kurve, szenario, wo, zeigtAn } from '../../orte/motor';
 import type { State } from '../../sim/world';
 import { type P, bearing, clamp, lerp, smooth, toWorld } from '../../sim/geom';
 import { SCENE as S } from '../../sim/scene';
@@ -12,6 +12,8 @@ import { sheet } from '../paint';
 import type { Shot } from '../stage';
 import { figur, setz, strahl, vergiss } from './figuren';
 import { lichtkreis } from './bauen';
+import { schildergruppe, zeichen } from './schilder';
+import { type Lage, type Teil, stand, weg, wo as woK } from '../../sim/kreuzung';
 import { type Welt, welt } from './welten';
 
 const ramp = (v: number, a: number, b: number) => smooth((v - a) / (b - a));
@@ -62,6 +64,12 @@ export class Ortsbuehne {
     }
     return scene;
   }
+  private tafeln = new Map<string, any>();
+  /** Schilder und Haltlinien, die nur in dieser Szene stehen. */
+  private beschildere(scene: any, st: State) {
+    const sz = szenario(st), k = st.kind + st.spot; for (const [n, g] of this.tafeln) g.visible = n === k; if (!sz.schilder) return;
+    let g = this.tafeln.get(k); if (!g) this.tafeln.set(k, (g = schildergruppe(sz.schilder, sz.linien))); if (g.parent !== scene) scene.add(g);
+  }
   private hoch(p: P) { return this.w ? this.w.hoehe(p.x, p.y) : 0.095 * clamp((Math.abs(p.x - 1) - 4.2) / 0.22, 0, 1); }
 
   private stelle(st: State, clock: number, shot: Shot) {
@@ -73,7 +81,7 @@ export class Ortsbuehne {
       g.position.set(p.x, this.hoch(p), -p.y); g.rotation.set(0, -p.h, 0); const innen = !!pov && B.wer === i;
       if (istAuto(a.art)) {
         const blinkt = (a.blinkt?.(o, st, i) ?? 0) * (Math.floor(clock * 3) % 2 === 0 ? 1 : 0), stop = o.av[i] < 0.2 || brems; if (a.art !== 'bus' && a.art !== 'lkw' && a.art !== 'bahn') g.position.y = 0;
-        g.strahl.visible = dunkel; if (g.stop) g.stop.visible = stop;
+        g.blau?.(clock); g.strahl.visible = dunkel; if (g.stop) g.stop.visible = stop;
         if (g.inside) { g.outer.visible = !innen; g.inside.visible = innen; g.blink.visible = false; g.outer.roll(o.a[i]); g.steer(clamp(kurve(st, i) * 1.6, -1.4, 1.4)); g.papa.visible = innen && B!.kabine === 'rueck' && shot.peek < 0.45; }
         else if (g.innen) { g.aussen.visible = !innen; g.innen.visible = innen; g.roll(o.a[i]); g.links.visible = blinkt < 0; g.rechts.visible = blinkt > 0; } else g.roll(o.a[i]);
       } else if (a.kleid === 'liegt') { g.rotation.set(0, -p.h, 1.42); g.position.y += 0.12; g.pose(0, 0.6, 0); }
@@ -87,7 +95,7 @@ export class Ortsbuehne {
     const rollt = art === 'roller' || art === 'zuzweit' || (art === 'schieben' && sz.unterwegs === 'roller'), radelt = art === 'rad', fuss = art === 'gehen' || art === 'rennen' || (art === 'schieben' && !rollt), crank = o.s * 1.35 - (o.v < 0.3 ? 0 : 0);
     s.rider.visible = zeig && radelt; s.roller.visible = zeig && rollt; s.self.visible = zeig && fuss;
     const setze = (g: any, q: P = me) => { g.position.set(q.x, h, -q.y); g.rotation.set(0, -me.h, 0); };
-    if (radelt) { setze(s.rider); s.rider.pose(o.s, crank, Math.sin(crank) * 0.02 * clamp(o.v, 0, 1), smooth(this.steh)); s.rider.rotation.x = this.bremse * -0.018; s.rider.zeige(!!sz.links && o.schau); for (const q of s.rider.lichter) q.visible = !sz.lichtAus?.(o); }
+    if (radelt) { setze(s.rider); s.rider.pose(o.s, crank, Math.sin(crank) * 0.02 * clamp(o.v, 0, 1), smooth(this.steh)); s.rider.rotation.x = this.bremse * -0.018; s.rider.zeige(o.schau && zeigtAn(st)); for (const q of s.rider.lichter) q.visible = !sz.lichtAus?.(o); }
     if (rollt) { setze(s.roller); s.roller.pose(o.s, st.t, smooth(this.absteigen), Math.sin(st.t * 2.1) * 0.012 * clamp(o.v, 0, 1)); }
     if (fuss) {
       const schiebt = art === 'schieben'; setze(s.self, schiebt ? toWorld(me, 0, -0.42) : me); s.self.walk(o.s * (art === 'rennen' ? 0.62 : 1), st.t); if (schiebt) s.self.glieder[3].rotation.set(0.85, 0, 0.12);
@@ -134,7 +142,8 @@ export class Ortsbuehne {
   render(st: State, clock: number, shot: Shot) {
     const s = this.s, sz = szenario(st), r = s.renderer, cam = s.cam, me = ich(st), B = sz.blick, pov = shot.her && !!B;
     if (sz.ort === 'schule') s.kulisse(me.y, clock, st.spot);
-    const scene = this.betritt(sz.ort); this.leute.visible = true; this.stelle(st, clock, shot);
+    if (this.kreuz?.g.visible) { this.kreuz.g.visible = false; this.stimmung = ''; }
+    const scene = this.betritt(sz.ort); this.leute.visible = true; this.stelle(st, clock, shot); this.beschildere(scene, st);
     const c = pov ? this.augen(st, st.t - shot.opens, shot) : this.verfolger(st, shot);
     cam.position.copy(c.p); cam.quaternion.copy(c.q); cam.fov = c.fov; const w = window.innerWidth, t = window.innerHeight; if (shot.lift > 0.004) cam.setViewOffset(w, t, 0, shot.lift * t, w, t); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     // Was im Weg war, wird im Nachblick durchsichtig
@@ -159,6 +168,52 @@ export class Ortsbuehne {
     const glas = F.inside ? F.glass : F.glas; glas.material.map ??= s.mirror.texture; if (glas.material.version === 0) glas.material.needsUpdate = true;
     m.position.set(p.x, at[1], -p.y); m.rotation.set(-0.05, -(h + Math.PI - aus), 0, 'YXZ'); F.visible = false; this.tropfen.visible = false; s.dome.position.set(p.x, 0, -p.y);
     s.renderer.setRenderTarget(s.mirror); s.renderer.render(scene, m); s.renderer.setRenderTarget(null); F.visible = true; this.tropfen.visible = !!this.regen.visible;
+  }
+  // ---------- „Ampel aus“: dieselbe Kreuzung von oben
+  private kreuz: { g: any; k: unknown; f: any[]; pfeile: any[]; ring: any; vorrat: Map<string, any>; tafeln: Record<string, any> } | null = null;
+  /** Der Weg als Pfeil auf der Straße, vom Kühler bis hinter die Mitte. */
+  private pfeil(t: Teil) {
+    const L = weg(t).m.len / 2, von = L + 0.6, bis = L + (t.ziel === 'gerade' ? 6.4 : t.ziel === 'rechts' ? 8.6 : 12), b = 0.26, pos: number[] = [], idx: number[] = [], n = 22;
+    for (let i = 0; i <= n; i++) { const p = woK(t, lerp(von, bis, i / n)); for (const e of [-1, 1]) { const q = toWorld(p, 0, e * b); pos.push(q.x, 0, -q.y); } if (i) { const a = i * 2; idx.push(a - 2, a - 1, a, a - 1, a + 1, a); } }
+    const e = woK(t, bis), m = pos.length / 3; for (const [v, r] of [[-0.05, -0.95], [-0.05, 0.95], [1.5, 0]]) { const q = toWorld(e, v, r); pos.push(q.x, 0, -q.y); } idx.push(m, m + 1, m + 2);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffc20e, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, toneMapped: false, fog: false })); o.position.y = 0.05; return o;
+  }
+  /** Stellt alle auf und liefert die Szene. dran: wer im Stopp Vorrang gehabt hätte, sonst −1. */
+  oben(l: Lage, clock: number, dran: number) {
+    this.geh(); const s = this.s, scene = this.betritt('ampel'), T = l.k.teile;
+    const K: NonNullable<typeof this.kreuz> = this.kreuz ??= { g: new THREE.Group(), k: null, f: [], pfeile: [], ring: null, vorrat: new Map(), tafeln: {} }; if (K.g.parent !== scene) scene.add(K.g); K.g.visible = true;
+    scene.fog.near = 120; scene.fog.far = 500; s.rider.visible = s.self.visible = s.roller.visible = false; for (const g of this.tafeln.values()) g.visible = false; this.w!.ampel!(4, 4);
+    if (K.k !== l.k) {
+      K.k = l.k; for (const f of K.f) f.visible = false; for (const p of K.pfeile) { K.g.remove(p); p.geometry.dispose(); p.material.dispose(); }
+      const zahl = new Map<string, number>();
+      K.f = T.map((t) => {
+        const a = { name: '', art: t.art, farbe: t.farbe, kleid: t.kleid } as Akteur, key = vergiss(a, false), n = zahl.get(key) ?? 0; zahl.set(key, n + 1); let f = K.vorrat.get(key + n);
+        if (!f) {
+          f = figur(a, false); K.g.add(f); K.vorrat.set(key + n, f);
+          if (t.art === 'rad') f.scale.setScalar(1.45);   // von oben ist ein Rad fast nur ein Strich
+          if (t.art !== 'rad') { const m = weg(t).m; f.blinker = [-1, 1].map((e) => { const q = new THREE.Group(); for (const z of [-1, 1]) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: lichtkreis(), color: 0xffa21f, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false })); h.scale.setScalar(1.9); h.position.set(e * (m.wid / 2 - 0.05), 0.9, z * (m.len / 2 - 0.1)); q.add(h); } f.add(q); return q; }); }
+        }
+        return f;
+      });
+      K.pfeile = T.map((t) => { const p = this.pfeil(t); K.g.add(p); return p; });
+      if (!K.ring) { K.ring = new THREE.Mesh(new THREE.RingGeometry(3.1, 3.6, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthTest: false, transparent: true, fog: false })); K.ring.renderOrder = 4; K.g.add(K.ring); }
+      for (const g of Object.values(K.tafeln)) g.visible = false;
+      if (l.k.muster !== 'keine') {
+        const m = l.k.muster; let g = K.tafeln[m];
+        if (!g) { g = K.tafeln[m] = new THREE.Group(); for (const [i, x, y] of [[0, 7.3, -9.7], [1, -9.9, -6.9], [2, -7.3, 9.7], [3, 9.9, 6.9]]) { const q = zeichen((m === 'laengs') === (i % 2 === 0) ? '306' : '205', 3); q.rotation.x = -Math.PI / 2; q.position.set(x, 0.3, -y); g.add(q); } K.g.add(g); }
+        g.visible = true;
+      }
+    }
+    T.forEach((t, i) => {
+      const f = K.f[i], S = stand(l, i), p = woK(t, S), rollt = l.start[i] >= 0 && l.t > l.start[i], blinkt = Math.floor(clock * 2.6) % 2 === 0; f.visible = S < 62; f.position.set(p.x, 0, -p.y); f.rotation.set(0, -p.h, 0); K.pfeile[i].visible = l.start[i] < 0;
+      if (t.art === 'rad') f.pose(S, S * 1.35, rollt ? Math.sin(S * 1.35) * 0.02 : 0, rollt ? 0 : 1);
+      else { f.roll(S); f.stop.visible = !rollt; f.strahl.visible = false; f.blau?.(clock); f.blinker[0].visible = t.ziel === 'links' && blinkt && S < 16; f.blinker[1].visible = t.ziel === 'rechts' && blinkt && S < 13; }
+    });
+    K.ring.visible = dran >= 0; if (dran >= 0) K.ring.position.copy(K.f[dran].position).setY(2.6);
+    if (s.close) { s.shadow(false); s.tick = 0; } if (s.tick++ % 2 === 0) s.renderer.shadowMap.needsUpdate = true;
+    s.sun.target.position.set(0, 0, 0); s.sun.position.set(52, 110, 46); s.sun.target.updateMatrixWorld(); this.w!.bau.zeige(0, 0, 100);   // hohe Sonne, sonst liegt die halbe Kreuzung im Schatten der Häuser
+    return scene;
   }
   /** Der Kopf dessen, der spricht, in Weltmaßen. */
   mund() { const f = this.wer.f[this.sprecher]; return f ? new THREE.Vector3(f.position.x, f.position.y + 2.0, f.position.z) : null; }

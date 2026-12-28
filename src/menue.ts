@@ -2,7 +2,7 @@
 import { type Kind } from './sim/scene';
 import { type Fahrt, ALLE } from './content/fahrten';
 import { type Weg, type WegId, SPULEN, SZENEN, WEGE, ZIELE, reihe, uhr } from './content/wege';
-import { AB, FARBEN, TEILE, type Teil } from './content/farben';
+import { AB, FARBEN, HAARE, HAARFARBEN, HAUT, TEILE } from './content/farben';
 import { neu, tageBis } from './content/maerz';
 import { type Spiel, type Stand, anzahl, fehlt, wegFrei } from './stand';
 import { type Result } from './wertung';
@@ -45,8 +45,8 @@ export function stadtplan(s: Stand, heute: string, tonAn: boolean, tun: Tun, nae
     html: `<div class="karte-stadt">${plan(s, w.id)}<span class="ort start" style="left:${(ORT.daheim[0] / 390) * 100}%;top:${(ORT.daheim[1] / 330) * 100}%">Zu Hause</span>${WEGE.map((q) => { const f = wegFrei(s, q.id); return `<button class="ort ${q.id === wahl ? 'an' : ''} ${f ? '' : 'zu'}" data-a="w-${q.id}" aria-pressed="${q.id === wahl}" style="left:${(ORT[q.id][0] / 390) * 100}%;top:${(ORT[q.id][1] / 330) * 100}%">${f ? '' : SCHLOSS}${q.id === 'finale' ? 'Alles' : q.ziel}<i>${s.ziele[q.id].map((z) => `<em class="${z ? 'ja' : ''}"></em>`).join('')}</i></button>`; }).join('')}</div>
       <div class="weg"><div><h2>${w.name}</h2><p class="wie">${uhr(w)}, ${w.strecken} Strecken, ${w.id === 'finale' ? 'ohne Zurückspulen' : `${SPULEN}-mal zurückspulen`}</p></div>${ziele(s.ziele[w.id], w.id)}
       ${frei ? '<button class="knopf breit" data-a="los">Losfahren</button>' : `<p class="hinweis">Erst ankommen: ${vor!.name}.</p>`}</div>
-      <div class="kacheln">${kachel('galerie', 'Galerie', 'Stellen wiederholen')}${kachel('duell', 'Duell', 'Gegeneinander')}${kachel('crash', 'Crashtest', 'Der Dummy hält hin')}${kachel('seite', 'Seitenwechsel', s.seite ? `Bestwert ${s.seite}` : 'Du am Steuer')}${kachel('farben', 'Farben', 'Rad, Helm, Jacke')}${s.erlebt.includes('handy') ? `<button class="kachel" data-a="chat"><b>Gruppenchat</b><small>${s.erlebt.includes('jonas') ? 'Was Jonas schreibt' : 'Neue Nachrichten'}</small></button>` : ''}<button class="kachel" data-a="scooter"><b>E-Scooter</b><small>${neu(heute) ? 'Seit 1. März neu' : `Neu in ${tage} ${tage === 1 ? 'Tag' : 'Tagen'}`}</small></button></div>`,
-    taten: { los: () => tun.weg(w), scooter: tun.scooter, chat: tun.chat, ...Object.fromEntries(WEGE.map((q) => [`w-${q.id}`, () => nochmal(q.id)])), ...Object.fromEntries((['galerie', 'duell', 'crash', 'seite', 'farben'] as Spiel[]).map((k) => [k, () => { if (!fehlt(s, k)) tun.spiel(k); }])) },
+      <div class="kacheln">${kachel('galerie', 'Galerie', 'Stellen wiederholen')}${kachel('duell', 'Duell', 'Gegeneinander')}${kachel('crash', 'Crashtest', 'Der Dummy hält hin')}${kachel('seite', 'Seitenwechsel', s.seite ? `Bestwert ${s.seite}` : 'Du am Steuer')}${kachel('kreuzung', 'Ampel aus', s.kreuzung ? `Bestwert ${s.kreuzung}` : 'Wer fährt zuerst?')}${kachel('farben', 'Farben', 'Rad, Helm, Jacke')}${s.erlebt.includes('handy') ? `<button class="kachel" data-a="chat"><b>Gruppenchat</b><small>${s.erlebt.includes('jonas') ? 'Was Jonas schreibt' : 'Neue Nachrichten'}</small></button>` : ''}<button class="kachel" data-a="scooter"><b>Geht das?</b><small>${neu(heute) ? 'Scooter, Rad, Schilder' : `Scooter: neu in ${tage} ${tage === 1 ? 'Tag' : 'Tagen'}`}</small></button></div>`,
+    taten: { los: () => tun.weg(w), scooter: tun.scooter, chat: tun.chat, ...Object.fromEntries(WEGE.map((q) => [`w-${q.id}`, () => nochmal(q.id)])), ...Object.fromEntries((['galerie', 'duell', 'crash', 'seite', 'kreuzung', 'farben'] as Spiel[]).map((k) => [k, () => { if (!fehlt(s, k)) tun.spiel(k); }])) },
   });
 }
 
@@ -60,12 +60,12 @@ export function galerie(s: Stand, bilder: Partial<Record<Kind, string>>, go: { s
   });
 }
 
-export function farben(s: Stand, go: { waehl: (t: Teil, i: number) => void; zu: () => void }) {
-  const n = anzahl(s);
+export function farben(s: Stand, go: { waehl: () => void; zu: () => void }) {
+  const n = anzahl(s), eigene = (titel: string, k: 'haut' | 'haarfarbe', f: [string, number][]) => `<div class="farbreihe"><span>${titel}</span><div>${f.map(([name, c], i) => `<button class="farbe ${s[k] === i ? 'an' : ''}" data-a="${k}-${i}" aria-pressed="${s[k] === i}" aria-label="${name}" style="--f:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div></div>`;
   tafel({
     kopf: 'Farben', ganz: false, rechts: ['Fertig', go.zu],
-    html: TEILE.map((t) => `<div class="farbreihe"><span>${FARBEN[t].name}</span><div>${FARBEN[t].farben.map(([name, c], i) => { const f = AB[i] - n; return `<button class="farbe ${s.wahl[t] === i ? 'an' : ''}" data-a="${t}-${i}" ${f > 0 ? 'disabled' : ''} aria-pressed="${s.wahl[t] === i}" aria-label="${name}${f > 0 ? `, noch ${f} Ziele` : ''}" style="--f:#${c.toString(16).padStart(6, '0')}">${f > 0 ? `<b>${AB[i]}</b>` : ''}</button>`; }).join('')}</div></div>`).join('') + `<p class="wie">Die Zahl sagt, ab wie vielen Zielen es die Farbe gibt. Du hast ${n}.</p>`,
-    taten: Object.fromEntries(TEILE.flatMap((t) => AB.map((_, i) => [`${t}-${i}`, () => { s.wahl[t] = i; go.waehl(t, i); farben(s, go); }]))),
+    html: `<div class="farbreihe"><span>Haare</span><div class="haare">${HAARE.map((t, i) => `<button class="schalter ${s.haar === i ? 'an' : ''}" data-a="haar-${i}" aria-pressed="${s.haar === i}">${t}</button>`).join('')}</div></div>${eigene('Haut', 'haut', HAUT)}${eigene('Haarfarbe', 'haarfarbe', HAARFARBEN)}` + TEILE.map((t) => `<div class="farbreihe"><span>${FARBEN[t].name}</span><div>${FARBEN[t].farben.map(([name, c], i) => { const f = AB[i] - n; return `<button class="farbe ${s.wahl[t] === i ? 'an' : ''}" data-a="${t}-${i}" ${f > 0 ? 'disabled' : ''} aria-pressed="${s.wahl[t] === i}" aria-label="${name}${f > 0 ? `, noch ${f} Ziele` : ''}" style="--f:#${c.toString(16).padStart(6, '0')}">${f > 0 ? `<b>${AB[i]}</b>` : ''}</button>`; }).join('')}</div></div>`).join('') + `<p class="wie">Die Zahl sagt, ab wie vielen Zielen es die Farbe gibt. Du hast ${n}.</p>`,
+    taten: Object.fromEntries([...HAARE.map((_, i) => [`haar-${i}`, () => { s.haar = i; go.waehl(); farben(s, go); }] as const), ...HAUT.map((_, i) => [`haut-${i}`, () => { s.haut = i; go.waehl(); farben(s, go); }] as const), ...HAARFARBEN.map((_, i) => [`haarfarbe-${i}`, () => { s.haarfarbe = i; go.waehl(); farben(s, go); }] as const), ...TEILE.flatMap((t) => AB.map((_, i) => [`${t}-${i}`, () => { s.wahl[t] = i; go.waehl(); farben(s, go); }] as const))]),
   });
 }
 

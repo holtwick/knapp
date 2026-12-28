@@ -48,6 +48,13 @@ export class Sound {
 
   /** Stille, solange ein Blatt alles verdeckt. */
   still() { if (this.ctx) this.out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05); }
+  /** „Ampel aus“: Stadt, anfahrende Autos und manchmal eine Sirene. */
+  kreuzung(rollt: number, sirene: number) {
+    if (!this.ctx) return; const t = this.ctx.currentTime; this.out.gain.setTargetAtTime(this.on ? 0.9 : 0, t, 0.1);
+    for (const n of ['wind', 'cabin', 'motor', 'tyre', 'passer', 'regen']) this.set(n, 0); this.set('city', 0.4); this.set('her', Math.min(0.5, rollt * 0.22), 0, 480);
+    if (sirene > 0 && t > this.horn) this.martin(sirene, 0);
+  }
+  private martin(v: number, pan: number) { const t = this.ctx!.currentTime; this.horn = Math.max(t, this.horn) + 0.46; this.hoch = !this.hoch; for (const [k, q] of [[1, 1], [2, 0.42], [3, 0.24]]) this.ton((this.hoch ? 585 : 440) * k, v * q, 0.5, pan, true); }
   /** Crashtest: ein Auto, das näher kommt, und quietschende Reifen. */
   crash(v: number, d: number, bremst: boolean) {
     if (!this.ctx) return; this.out.gain.setTargetAtTime(this.on ? 0.9 : 0, this.ctx.currentTime, 0.1);
@@ -56,7 +63,7 @@ export class Sound {
   }
   bums(k: number) { if (!this.ctx || !this.on) return; this.click(75, 9 * k, 0.4); this.click(420, 4 * k, 0.16); this.click(1900, 1.6 * k, 0.07); }
 
-  private takt = 0; private glocke = 0;
+  private takt = 0; private glocke = 0; private horn = 0; private hoch = false;
   /** An den neuen Orten: die zwei nächsten Fahrzeuge, dazu Regen, Schritte, Klingel und Musik im Ohr. */
   private ort(st: State, mix: Mix, brake: boolean, rate: number) {
     const t = this.ctx!.currentTime, loud = this.on && mix !== 'still' ? 0.9 : 0; this.out.gain.setTargetAtTime(loud, t, loud ? 0.25 : 0.012); if (!loud) return;
@@ -68,11 +75,18 @@ export class Sound {
     this.set('cabin', pov && B?.kabine ? 0.5 + (typeof B.wer === 'number' ? o.av[B.wer] : 0) * 0.05 : 0);
     if (!pov && brake && st.rv > 0.3 && !geht && t > this.nextTick) { this.click(4200, 0.5, 0.016); this.nextTick = t + 0.24 / (st.rv * rate + 0.6); }
     const tritt = Math.floor((o.s * (art === 'rennen' ? 2.7 : 4.3)) / Math.PI); if (geht && !pov && tritt !== this.lastStep) this.click(420, 0.5 * leise, 0.05); this.lastStep = tritt;
+    // Martinshorn: zwei Töne im Wechsel, zwischen Häusern erst dumpf, dann laut
+    const S1 = sz.sirene?.(o, st), wagen = S1?.wer !== undefined && istDa(st, S1.wer) ? wo(st, S1.wer) : null;
+    if (S1 && S1.laut > 0.01 && t > this.horn) {
+      const dx = wagen ? wagen.x - me.x : 0, dy = wagen ? wagen.y - me.y : 0, d = Math.hypot(dx, dy), drin = pov && B?.wer === S1.wer, v = S1.laut * (drin ? 0.09 : wagen ? 0.42 / (1 + (d / 16) ** 1.6) : 0.3), pan = wagen && !drin ? (dx * Math.cos(me.h) - dy * Math.sin(me.h)) / Math.max(d, 6) : S1.pan ?? 0;
+      this.martin(v, pan);
+    }
     // Klingel: hell und deutlich, mit Musik im Ohr nur dumpf dahinter
     if (sz.klingel?.(o, st) && t > this.glocke) { this.glocke = t + 0.38; for (const [f, k] of [[1480, 1], [2210, 0.5]]) this.ton(f, (ohr ? 0.035 : 0.14) * k, 0.5, 0.6); }
     if (ohr && t > this.takt) { this.takt = Math.max(t, this.takt) + 0.25; const n = Math.round(this.takt * 4) % 8; if (n % 4 === 0) this.ton(62, 0.34, 0.16); if (n % 2 === 1) this.click(6200, 0.35, 0.03); this.ton([110, 110, 131, 110, 147, 110, 131, 98][n], 0.09, 0.2); }
   }
-  private ton(f: number, vol: number, len: number, pan = 0) { const c = this.ctx!, s = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(), t = c.currentTime; s.frequency.value = f; s.type = f < 200 ? 'triangle' : 'sine'; p.pan.value = pan; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(g).connect(p).connect(this.out); s.start(t); s.stop(t + len + 0.02); }
+  /** halten: Der Ton bleibt gleich laut und bricht am Ende ab, statt auszuklingen. */
+  private ton(f: number, vol: number, len: number, pan = 0, halten = false) { const c = this.ctx!, s = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(), t = c.currentTime; s.frequency.value = f; s.type = f < 200 ? 'triangle' : 'sine'; p.pan.value = pan; g.gain.setValueAtTime(vol, t); if (halten) g.gain.setValueAtTime(vol, t + len * 0.86); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(g).connect(p).connect(this.out); s.start(t); s.stop(t + len + 0.02); }
 
   toggle() { this.on = !this.on; lege('knapp.ton', this.on ? 'an' : 'aus'); if (this.on) this.unlock(); }
   sleep() { void this.ctx?.suspend(); }

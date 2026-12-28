@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { texte as texteVon } from '../src/wertung';
 import { DIM, SCENE as S } from '../src/sim/scene';
 import { type State, DT, carRect, doorCar, doorOpen, doorRect, hit, over, reacting, riderHead, riderRect, start, step, tooLate, walkerRect, walkerY, zone } from '../src/sim/world';
 import { bearing, blocks, overlap } from '../src/sim/geom';
@@ -83,4 +84,11 @@ describe('Gespräch', () => {
     expect(STELLEN.every((y, i) => !i || y - STELLEN[i - 1] > 20)).toBe(true);
     for (const f of FRAGEN) { expect(f.frage.split(' ').length).toBeLessThanOrEqual(8); expect([f.frage, ...f.antworten, ...f.reaktion].join()).not.toContain('!'); }
   });
+});
+
+it('sitzt ein Mann im Auto, steht nirgends mehr „sie“, und umgekehrt', () => {
+  for (const kind of ['abbieger', 'tuer', 'einfahrt', 'luecke'] as const) for (const mann of [true, false]) {
+    const t = texteVon({ kind, spot: 0, mann }), alles = Object.entries(t).filter(([k]) => k !== 'regel').map(([, v]) => v).join(' ');
+    expect(alles, kind).not.toMatch(mann ? /\b(sie|ihre?|ihr)\b/i : /\b(er|seine?|ihm|ihn)\b/i); expect(t.er).toBe(mann ? 'Seine Augen.' : undefined);
+  }
 });

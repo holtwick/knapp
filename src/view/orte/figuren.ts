@@ -5,15 +5,15 @@ import { Bag } from '../bag';
 import { MIKA, type Outfit, YOU, makeRider, makeRoller, makeWalker } from '../bike';
 import { addLights, makeCar, makeHerCar } from '../car';
 import { DIM } from '../../sim/scene';
-import { makeBahn, makeBus, makeLkw } from './fahrzeuge';
+import { makeBahn, makeBus, makeLkw, makeRettung } from './fahrzeuge';
 import { schein } from './bauen';
 
 export const KLEID: Record<string, Outfit> = {
   mika: MIKA,
-  gruen: { ...YOU, coat: 0x4a6a4a, dark: 0x385238, pack: 0x2f3a44, pocket: 0x26303a, helmet: 0xc8772d, tube: 0x6b2f2a },
-  blau: { ...YOU, coat: 0x3f6a86, dark: 0x30536a, pack: 0x7a4a3a, pocket: 0x643c30, helmet: 0xe8e6df, tube: 0x2a2d31 },
-  grau: { ...YOU, coat: 0x8a8578, dark: 0x6d695f, pack: 0x35506b, pocket: 0x2a4056, helmet: 0x7d2d28, tube: 0x9aa39c },
-  samir: { ...YOU, coat: 0x35393e, dark: 0x282b2f, pack: 0xb8522f, pocket: 0x964224, helmet: 0x17191c, tube: 0x17191c },
+  gruen: { ...YOU, coat: 0x4a6a4a, dark: 0x385238, pack: 0x2f3a44, pocket: 0x26303a, helmet: 0xc8772d, tube: 0x6b2f2a, haar: 1, haarfarbe: 0x1d1715, haut: 0x6b4430 },
+  blau: { ...YOU, coat: 0x3f6a86, dark: 0x30536a, pack: 0x7a4a3a, pocket: 0x643c30, helmet: 0xe8e6df, tube: 0x2a2d31, haarfarbe: 0x9a7442, haut: 0xe3b596 },
+  grau: { ...YOU, coat: 0x8a8578, dark: 0x6d695f, pack: 0x35506b, pocket: 0x2a4056, helmet: 0x7d2d28, tube: 0x9aa39c, haar: 2, haarfarbe: 0xb98a4e, haut: 0xcf9c78 },
+  samir: { ...YOU, coat: 0x35393e, dark: 0x282b2f, pack: 0xb8522f, pocket: 0x964224, helmet: 0x17191c, tube: 0x17191c, haar: 2, haarfarbe: 0x1d1715, haut: 0x94623f },
 };
 const licht = (c: number) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
 /** Bremslicht und Fahrlicht auf dem Boden, für Autos, die beides noch nicht haben. */
@@ -31,7 +31,9 @@ function hund() {
 export function figur(a: Akteur, her: boolean): any {
   const c = KLEID[a.kleid ?? ''];
   if (her) { const o = makeHerCar(); o.navi.visible = false; o.strahl = strahl(2.2); o.outer.add(o.strahl); // Papa am Steuer, vom Rücksitz aus zu sehen
-    o.papa = new Bag(1).blob(0.09, 0.12, 0.1, 0x2b1f1a, -0.37, 1.27, 0.12).blob(0.07, 0.08, 0.06, 0xb88767, -0.37, 1.18, 0.1).blob(0.24, 0.16, 0.13, 0x54606e, -0.37, 0.98, 0.16).mesh({ rough: 0.9 }); o.inside.add(o.papa); return o; }
+    o.papa = new Bag(1).blob(0.09, 0.12, 0.1, 0x2b1f1a, -0.37, 1.27, 0.12).blob(0.07, 0.08, 0.06, 0xb88767, -0.37, 1.18, 0.1).blob(0.24, 0.16, 0.13, 0x54606e, -0.37, 0.98, 0.16).mesh({ rough: 0.9 }); o.inside.add(o.papa);
+    if (a.art === 'rettung') { o.remove(o.outer); o.outer.body.color.setHex(a.farbe!); o.outer = makeRettung(a.farbe!); addLights(o.outer, 'van'); o.outer.add(o.strahl); o.add(o.outer); o.blau = o.outer.blau; o.blink = new THREE.Group(); o.stop = autoLicht(o.outer, DIM.van.len / 2, DIM.van.wid / 2); } return o; }
+  if (a.art === 'rettung') { const o = makeRettung(a.farbe!); addLights(o, 'van'); o.stop = autoLicht(o, DIM.van.len / 2, DIM.van.wid / 2); o.strahl = strahl(DIM.van.len / 2); o.add(o.strahl); return o; }
   if (a.art === 'bus' || a.art === 'lkw' || a.art === 'bahn') { const o = (a.art === 'bus' ? makeBus : a.art === 'lkw' ? makeLkw : makeBahn)(a.farbe!); o.strahl = strahl(a.art === 'bahn' ? 14 : a.art === 'bus' ? 6 : 4.7, 6, 13); o.aussen.add(o.strahl); return o; }
   if (a.art === 'auto' || a.art === 'kombi' || a.art === 'van') { const o = makeCar(a.art, a.farbe ?? 0x6b7680, true); addLights(o, a.art); o.stop = autoLicht(o, DIM[a.art].len / 2, DIM[a.art].wid / 2); o.strahl = strahl(DIM[a.art].len / 2); o.add(o.strahl); return o; }
   if (a.art === 'rad') return makeRider(c && a.kleid !== 'liegt' ? c : { ...YOU, tube: 0x3f6d8c }, a.kleid === 'liegt');
@@ -49,4 +51,4 @@ export function figur(a: Akteur, her: boolean): any {
 export function setz(o: any, t: number) {
   const [bl, br, al, ar] = o.glieder; bl.rotation.set(1.42, 0, 0.12); br.rotation.set(1.36, 0, -0.16); al.rotation.set(-0.62, 0, 0.12); ar.rotation.set(0.75 + Math.sin(t * 1.3) * 0.03, 0, -0.35); o.rotation.x = 0.1; o.rotation.z = 0; o.kopf.rotation.x = -0.3 + Math.sin(t * 0.9) * 0.03;
 }
-export const vergiss = (a: Akteur, her: boolean) => (her ? 'her' : `${a.art}|${a.farbe ?? ''}|${a.kleid ?? ''}`);
+export const vergiss = (a: Akteur, her: boolean) => (her ? (a.art === 'rettung' ? 'her-rettung' : 'her') : `${a.art}|${a.farbe ?? ''}|${a.kleid ?? ''}`);

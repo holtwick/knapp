@@ -11,13 +11,13 @@ import type { Note, Verlauf } from '../wertung';
 import type { Pfad, Pose } from './pfad';
 
 export type OrtId = 'schule' | 'viertel' | 'ampel' | 'markt' | 'kreisel';
-export type Art = 'auto' | 'kombi' | 'van' | 'bus' | 'lkw' | 'bahn' | 'rad' | 'roller' | 'fuss' | 'hund';
+export type Art = 'auto' | 'kombi' | 'van' | 'bus' | 'lkw' | 'bahn' | 'rettung' | 'rad' | 'roller' | 'fuss' | 'hund';
 /** achse: Radstand bei langen Fahrzeugen, vorn: Überhang vor der Vorderachse. Dann läuft die Vorderachse auf dem Weg. */
 export const MASS: Record<Art, { len: number; wid: number; achse?: number; vorn?: number }> = {
   auto: DIM.auto, kombi: DIM.kombi, van: DIM.van, rad: DIM.rad, roller: { len: 1.2, wid: 0.56 }, fuss: { len: 0.45, wid: 0.45 }, hund: { len: 0.8, wid: 0.3 },
-  bus: { len: 12, wid: 2.55, achse: 5.9, vorn: 2.7 }, lkw: { len: 9.4, wid: 2.5, achse: 5.2, vorn: 1.4 }, bahn: { len: 28, wid: 2.4 },
+  bus: { len: 12, wid: 2.55, achse: 5.9, vorn: 2.7 }, lkw: { len: 9.4, wid: 2.5, achse: 5.2, vorn: 1.4 }, bahn: { len: 28, wid: 2.4 }, rettung: DIM.van,
 };
-export const istAuto = (a: Art) => ['auto', 'kombi', 'van', 'bus', 'lkw', 'bahn'].includes(a);
+export const istAuto = (a: Art) => ['auto', 'kombi', 'van', 'bus', 'lkw', 'bahn', 'rettung'].includes(a);
 
 /** Was sich in einer Szene bewegt. a, av, los, z: je Beteiligten Weg, Tempo, Zeitpunkt des Losfahrens, eigener Merker. */
 export interface O {
@@ -55,6 +55,12 @@ export interface Akteur {
 /** s: Hier kommt die Frage. wahl: Die Antwort ist eine Entscheidung. warte: Bis dahin rollst du nicht weiter. */
 export interface Frage { s: number; linien?: Line[]; wahl?: boolean; warte?: number; bis?: number; stumm?: number; wer?: number; nachricht?: string; nur?(o: O): boolean }
 
+/** Ein Verkehrszeichen für alle, die in Richtung h fahren. frei: ohne eigenen Pfosten. */
+export interface Schild { x: number; y: number; h: number; nr: '205' | '206' | '301' | '306' | '721'; hoch?: number; frei?: boolean }
+export interface Linie { x: number; y: number; h: number; breit: number; art: 'halt' | 'warte' }
+/** wer: Sie kommt von diesem Fahrzeug. Sonst von irgendwo, mit fester Richtung. */
+export interface Sirene { laut: number; wer?: number; pan?: number }
+
 export type Ziel = number | 'ich' | P;
 export interface Blick {
   wer: number | 'ich'; kabine?: 'auto' | 'rueck' | 'bus' | 'lkw' | 'bahn';
@@ -78,12 +84,15 @@ export interface Szenario {
   dazu?(o: O, b: State, brake: boolean, dt: number): void;
   hit?(o: O, st: State): boolean; over(o: O, st: State): boolean; erkannt?(o: O, st: State): boolean;
   fragen?: Frage[]; dreh: number; weit?: number; links?: string; rechts?: string; rewind?: number;
+  zeichenAb?: number;                                      // links: Bis hierhin schaut die linke Taste, erst danach gibt sie das Zeichen
   ampel?(o: O, st: State): [number, number];               // 0 Rot, 1 Rot-Gelb, 2 Grün, 3 Gelb: deine Richtung, Querrichtung
   blick?: Blick; werte(o: O, st: State, v: Verlauf): Teil; text?: Text; stopp?: { gross: string; text: string };
   filmt?: boolean;                                         // Am Ende kommt immer der Blickwechsel, einen Stopp gibt es nicht
   wach?: boolean;                                          // Fragen kommen auch nach dem Zurückdrehen wieder
   musik?: boolean; klingel?(o: O, st: State): boolean; lichtAus?(o: O): boolean; handy?(o: O, st: State): boolean; regen?: boolean;
-  hinweis?(o: O, st: State): string;                       // steht beim Umschauen im Bild, für alle ohne Ton
+  schilder?: Schild[]; linien?: Linie[]; decken?: Rect[];  // nur in dieser Szene: Zeichen, Striche davor, was zusätzlich die Sicht nimmt
+  sirene?(o: O, st: State): Sirene | null;
+  hinweis?(o: O, st: State): string;                       // steht unterwegs im Bild, für alle ohne Ton
 }
 export type Bauplan = (spot: number) => Szenario;
 
@@ -116,9 +125,11 @@ export const istDa = (st: State, i: number) => szenario(st).akteure[i].da?.(st.o
 export const meinKopf = (st: State): P => toWorld(ich(st), 0.1, 0);
 /** Siehst du ihn gerade (ohne auf die Blickrichtung zu achten)? */
 export function siehst(st: State, i: number): boolean {
-  if (!istDa(st, i)) return false; const k = koerper(st, i), m = meinKopf(st), ort = szenario(st).ort;
-  return [toWorld(k, k.len / 2 - 0.2, 0), k, ...corners(k)].some((p) => Math.hypot(p.x - m.x, p.y - m.y) < 45 && freieSicht(ort, m, p));
+  if (!istDa(st, i)) return false; const k = koerper(st, i), m = meinKopf(st), { ort, decken } = szenario(st);
+  return [toWorld(k, k.len / 2 - 0.2, 0), k, ...corners(k)].some((p) => Math.hypot(p.x - m.x, p.y - m.y) < 45 && freieSicht(ort, m, p) && !decken?.some((r) => blocks(r, m, p)));
 }
+/** Gibt die linke Taste hier ein Zeichen, statt umzuschauen? */
+export const zeigtAn = (st: State) => { const sz = szenario(st); return !!sz.links && st.o!.s >= (sz.zeichenAb ?? 0); };
 /** Kleinster Abstand zweier Rechtecke. */
 export function abstand(a: Rect, b: Rect): number {
   if (overlap(a, b)) return 0;

@@ -63,6 +63,7 @@ Jede Szene wird vor dem Hochladen hieran geprüft. Die Punkte stammen aus den R�
 | Das Ergebnis kommt, sobald die Gefahr vorbei ist. Danach bewegt man sich nicht weiter | Auto und Blick |
 | Man steht am Ende nicht auf der Fahrbahn | Auto zu Fuß, Blick |
 | Jede Zeile ist ohne Vorwissen verständlich, Mika kommt nicht vor | Auto und Blick |
+| Texte passen dazu, ob eine Frau oder ein Mann im Auto sitzt | Auto |
 | Keine Ausrufezeichen, keine Jugendsprache, Fragen höchstens acht Wörter | Auto |
 | Regel am Gesetzestext gelesen, mit Paragraf, Link und Prüfdatum | Auto und Lesen |
 | Zahlen im Text sind nachgerechnet | Auto |
@@ -110,3 +111,18 @@ Jede Szene wird vor dem Hochladen hieran geprüft. Die Punkte stammen aus den R�
 | Mit eigenen Augen ist der eigene Kopf nicht im Bild | Blick |
 | Zwei Blenden dürfen sich nicht überlagern, sonst bleibt die Szene hängen | Blick, ganzer Ablauf bis zum Ergebnis |
 | Was man hören muss, steht auch als Text da | Blick |
+
+## Schilder, Blaulicht und „Ampel aus“ (28.12.2026)
+
+| Punkt | Prüfung |
+|---|---|
+| Das Schild ist zu sehen, bevor die Gefahr zu sehen ist, und passt zur Regel im Ergebnis | Auto und Blick |
+| Schilder haben eine graue Rückseite in ihrer Form, nie ein gespiegeltes Bild | Blick |
+| Wo Anhalten Pflicht ist (Stoppschild, grüner Pfeil), reicht Rollen nicht für „Sauber.“ | Auto |
+| Auch in der ruhigen Variante sagt das Ergebnis, dass man dort stehen muss | Auto |
+| Sirene: mindestens drei Sekunden hörbar und als Text da, bevor man den Wagen sieht. Fern und nah beginnen gleich | Auto |
+| Im Nachblick verdeckt kein Türholm die Person auf dem Rad | Blick |
+| „Ampel aus“: Jede Runde ist eindeutig und lösbar, am Anfang ist mindestens ein Tipp falsch | Auto |
+| „Ampel aus“: Richtig getippt berührt sich nie jemand, falsch getippt kommt immer der Stopp mit dem wichtigsten Grund | Auto |
+| „Ampel aus“: Von oben sind Rad, Pfeile und Schilder im Hoch- und Querformat zu erkennen | Blick |
+| Karten: gleich oft Ja und Nein, Quelle dabei, die Schilderfrage verrät die Bedeutung nicht | Auto |

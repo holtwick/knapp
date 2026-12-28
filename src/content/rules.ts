@@ -9,7 +9,7 @@ export const RULES: Rule[] = [{
   satz: 'Wenn ein Auto abbiegen könnte, fahr erst, wenn es dich durchlässt.',
   warum: [
     'Wer abbiegt, muss Räder geradeaus durchlassen. Auch auf dem Radweg daneben.',
-    'Dafür muss sie dich aber sehen. Blinker und langsamer werden heißt nur: Sie biegt ab.',
+    'Dafür muss man dich aber sehen. Blinker und langsamer werden heißt nur: Das Auto biegt ab.',
   ],
   quelle: '§ 9 Abs. 3 StVO',
   link: 'https://www.gesetze-im-internet.de/stvo_2013/__9.html',
@@ -19,7 +19,7 @@ export const RULES: Rule[] = [{
   id: 'autotuer',
   satz: 'Wenn jemand im parkenden Auto sitzt, rechne mit der Tür.',
   warum: [
-    'Wer aussteigt, darf niemanden gefährden. Schauen muss also sie.',
+    'Wer aussteigt, darf niemanden gefährden. Schauen muss also, wer die Tür aufmacht.',
     'Rücklichter an oder ein Kopf hinter der Scheibe heißt: Da sitzt jemand.',
     'Halte zu parkenden Autos eine Türbreite Abstand. Geht das nicht, fahr langsamer.',
   ],
@@ -32,7 +32,7 @@ export const RULES: Rule[] = [{
   satz: 'Wenn du an einem Tor vorbeikommst, rechne mit einem Auto.',
   warum: [
     'Wer aus einer Einfahrt kommt oder rückwärts fährt, darf niemanden gefährden.',
-    'Sieht sie nichts, muss ihr jemand helfen und sie einweisen.',
+    'Wer dabei nichts sieht, muss sich einweisen lassen.',
     'Weißes Licht hinten heißt: Der Rückwärtsgang ist drin.',
   ],
   quelle: '§ 9 Abs. 5 und § 10 StVO',
@@ -266,12 +266,13 @@ export const RULES: Rule[] = [{
   geprueft: '2026-12-28',
 }, {
   id: 'kreisel',
-  satz: 'Wenn du raus willst, zeig es an.',
+  satz: 'Vorfahrt hilft nur, wenn der andere dich sieht.',
   warum: [
-    'Wer im Kreis fährt, hat bei diesen Schildern Vorfahrt.',
+    'Wer im Kreis fährt, hat bei diesen Schildern Vorfahrt. Fährt trotzdem jemand los, hilft nur Bremsen.',
+    'Vor dem Hineinfahren schaust du nach links. Wer schon im Kreis ist, darf zuerst.',
     'Beim Hineinfahren gibst du kein Zeichen, beim Hinausfahren schon.',
   ],
-  quelle: '§ 8 Abs. 1a und § 9 Abs. 1 StVO',
+  quelle: '§ 1 Abs. 1, § 8 Abs. 1a und § 9 Abs. 1 StVO',
   link: 'https://www.gesetze-im-internet.de/stvo_2013/__8.html',
   giltAb: '2013-04-01',
   geprueft: '2026-12-28',
@@ -285,6 +286,51 @@ export const RULES: Rule[] = [{
   quelle: '§ 1 eKFV',
   link: 'https://www.gesetze-im-internet.de/ekfv/__1.html',
   giltAb: '2019-06-15',
+  geprueft: '2026-12-28',
+}, {
+  id: 'vorfahrtschild',
+  satz: 'Erst das Schild, dann die Kreuzung.',
+  warum: [
+    'Ohne Schild gilt rechts vor links.',
+    'Mit Schild gilt, was darauf steht.',
+    'Dreieck auf der Spitze: Du wartest.',
+  ],
+  quelle: '§ 8 Abs. 1 StVO',
+  link: 'https://www.gesetze-im-internet.de/stvo_2013/__8.html',
+  giltAb: '2013-04-01',
+  geprueft: '2026-12-28',
+}, {
+  id: 'stoppschild',
+  satz: 'Am Stoppschild stehst du. Auch wenn nichts kommt.',
+  warum: [
+    'Langsam rollen reicht nicht.',
+    'Erst an der Linie siehst du, wer kommt.',
+  ],
+  quelle: '§ 41 StVO, Zeichen 206',
+  link: 'https://www.gesetze-im-internet.de/stvo_2013/anlage_2.html',
+  giltAb: '2013-04-01',
+  geprueft: '2026-12-28',
+}, {
+  id: 'blaulicht',
+  satz: 'Sirene und Blaulicht: Mach Platz, auch bei Grün.',
+  warum: [
+    'Alle müssen dann sofort freie Bahn schaffen.',
+    'Du hörst sie, bevor du sie siehst.',
+  ],
+  quelle: '§ 38 Abs. 1 StVO',
+  link: 'https://www.gesetze-im-internet.de/stvo_2013/__38.html',
+  giltAb: '2013-04-01',
+  geprueft: '2026-12-28',
+}, {
+  id: 'gruenpfeil',
+  satz: 'Grüner Pfeil: erst stehen, dann rechts.',
+  warum: [
+    'Du hast weiter Rot. Der Pfeil ist nur eine Ausnahme.',
+    'Wer zu Fuß quert, hat Grün und geht zuerst.',
+  ],
+  quelle: '§ 37 Abs. 2 StVO',
+  link: 'https://www.gesetze-im-internet.de/stvo_2013/__37.html',
+  giltAb: '2013-04-01',
   geprueft: '2026-12-28',
 }];
 

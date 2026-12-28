@@ -1,8 +1,11 @@
 // Bus, Lkw und Straßenbahn von außen und die Plätze, von denen aus man in den Blickwechseln schaut. Vorn ist −z.
 import * as THREE from 'three';
 import { MASS } from '../../orte/motor';
+import { DIM } from '../../sim/scene';
 import { Bag } from '../bag';
+import { makeCar } from '../car';
 import { blobShadow, sheet } from '../paint';
+import { lichtkreis } from './bauen';
 
 const DUNKEL = 0x17191c, GLAS = 0x10161c, CHROM = 0xb4babe;
 const lack = (color: number) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, metalness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.15 });
@@ -90,4 +93,19 @@ export function makeBahn(farbe: number): any {
   const mat = lack(farbe); huelle(aussen, K, mat); huelle(aussen, G, scheibe()); aussen.add(d.mesh({ rough: 0.6 })); tafel(aussen, '4  BAHNHOF', 1.6, 0, 3.05, -L - 0.012); boden(aussen, w * 2, 28);
   const innen = fuehrerstand([0, 1.95, -12.7], w, -L, { pult: 1.5, rad: false, dach: 2.75 }), l = lichter(aussen, w, L, 0.95, 1.5); o.add(aussen, innen);
   return Object.assign(o, { body: mat, aussen, innen, ...l, roll: () => {} });
+}
+
+/** Rettungswagen: ein Lieferwagen mit Aufbau, Streifen und Blaulicht. blau(t) lässt es blitzen. */
+export function makeRettung(farbe: number): any {
+  const o = makeCar('van', farbe, true), w = DIM.van.wid / 2, d = new Bag(1), L = DIM.van.len / 2;
+  d.soft(w * 2 - 0.02, 0.5, 3.5, 0.06, farbe, 0, 2.42, 0.98).soft(w * 2 - 0.3, 0.12, 0.42, 0.04, 0xe9e7e0, 0, 2.52, -0.95);
+  for (const s of [-1, 1]) d.box(0.012, 0.2, L * 2 - 0.5, 0xc7352a, s * (w + 0.006), 0.95, 0.05).box(0.012, 0.07, L * 2 - 0.5, 0xd8e02a, s * (w + 0.006), 1.1, 0.05);
+  o.add(d.mesh({ rough: 0.5 }));
+  const wort = sheet(512, 96, (g) => { g.clearRect(0, 0, 512, 96); g.fillStyle = '#c7352a'; g.font = '700 74px "Barlow Condensed", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RETTUNGSDIENST', 256, 52, 490); }, false), schrift = new THREE.MeshStandardMaterial({ map: wort, transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
+  for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.43), schrift); m.position.set(s * (w + 0.004), 2.42, 1.0); m.rotation.y = s * Math.PI / 2; o.add(m); }
+  const blau = [[-0.62, -0.95], [0.62, -0.95], [-0.8, 2.6], [0.8, 2.6]].map(([x, z], i) => {
+    const g = new THREE.Group(), vorn = i < 2, m = new THREE.Mesh(new THREE.BoxGeometry(vorn ? 0.46 : 0.2, 0.15, 0.24), new THREE.MeshBasicMaterial({ color: 0x4a8cff, toneMapped: false })), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: lichtkreis(), color: 0x3a78ff, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    h.scale.setScalar(2.3); g.add(m, h); g.position.set(x, vorn ? 2.64 : 2.74, z); const aus = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: 0x1c3f86, roughness: 0.3 })); aus.position.copy(g.position); o.add(aus, g); return g;
+  });
+  return Object.assign(o, { blau: (t: number, an = true) => blau.forEach((g, i) => { const k = (t * 2.2 + (i % 2) * 0.5) % 1; g.visible = an && (k < 0.12 || (k > 0.2 && k < 0.32)); }) });
 }

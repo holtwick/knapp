@@ -43,6 +43,7 @@ describe('Spielstand', () => {
     expect(trageEin(s, 'schule', [true, true, false])).toEqual(['Seitenwechsel']);
     expect(lies(JSON.stringify(s), null)).toEqual(s);
   });
+  it('die Frisur bleibt gemerkt, Unsinn zählt als nicht gewählt', () => { expect(lies('{"haar":2,"haarfarbe":5,"haut":4}', null)).toMatchObject({ haar: 2, haarfarbe: 5, haut: 4 }); expect(lies('{"haut":6}', null).haut).toBe(-1); expect(lies('{"haarfarbe":9}', null).haarfarbe).toBe(-1); for (const t of [null, '{"haar":7}', '{"haar":"x"}']) expect(lies(t, null).haar).toBe(-1); });
   it('am Anfang trägst du die gewohnten Farben', () => { expect(farbwerte(lies(null, null).wahl)).toEqual({ rucksack: 0xffc20e, helm: 0xeeebe2, jacke: 0x2f4a60, rad: 0xe2e3e2 }); });
   it('alle Farben sind mit neun Zielen erreichbar', () => { expect(Math.max(...AB)).toBeLessThanOrEqual(WEGE.length * 3); for (const t of TEILE) expect(FARBEN[t].farben.length).toBe(AB.length); expect(ALLE.every((k) => SZENEN[k])).toBe(true); });
 });

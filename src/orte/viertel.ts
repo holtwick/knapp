@@ -14,15 +14,15 @@ export const HECKEN: Rect[] = V.kreuz.flatMap((k) => [-1, 1].flatMap((s) => [
 ]));
 DECKEN.viertel = HECKEN;
 
-const K = (spot: number) => (spot === 1 ? 0 : 48);
+export const K = (spot: number) => (spot === 1 ? 0 : 48);
 /** Von rechts nach links über die Kreuzung k. Bei Meter 80 − x. */
-const vonRechts = (k: number) => gerade(80, k + 1.3, -80, k + 1.3), vonLinks = (k: number) => gerade(-80, k - 1.3, 80, k - 1.3);
-/** Das Auto von links lässt dich durch. */
-const wartet = (k: number, y0: number, farbe = 0x6b7680): Akteur => ({
-  name: 'Auto von links', art: 'auto', farbe, pfad: vonLinks(k), v: 7, acc: 1.6, dec: 4, treff: { ich: k - 9 - y0, er: 80 - 9, ab: k - 34 - y0 },
+export const vonRechts = (k: number) => gerade(80, k + 1.3, -80, k + 1.3), vonLinks = (k: number) => gerade(-80, k - 1.3, 80, k - 1.3);
+/** Das Auto von links lässt dich durch. Mit Schild auch eines von rechts. */
+export const wartet = (k: number, y0: number, farbe = 0x6b7680, rechts = false): Akteur => ({
+  name: rechts ? 'Auto von rechts' : 'Auto von links', art: 'auto', farbe, pfad: rechts ? vonRechts(k) : vonLinks(k), v: 7, acc: 1.6, dec: 4, treff: { ich: k - 9 - y0, er: 80 - 9, ab: k - 34 - y0 },
   soll: (o, _, i) => (o.s > k + 4 - y0 || o.a[i] > 80 - 4 ? 7 : haltAn(o.a[i], 80 - 3.1 - 2.2, 7)),
 });
-const leute = (k: number): Akteur[] => [passant('Frau mit Tasche', -4.1, k - 42, -4.1, k - 8, 1.2, 0x7a5a48, true), passant('Person', -4.1, k + 34, -4.1, k + 9, 1.25, 0x5a4a5a), passant('Mann', 4.1, k - 12, 4.1, k - 40, 1.1, 0x4a5a64)];
+export const leute = (k: number): Akteur[] => [passant('Frau mit Tasche', -4.1, k - 42, -4.1, k - 8, 1.2, 0x7a5a48, true), passant('Person', -4.1, k + 34, -4.1, k + 9, 1.25, 0x5a4a5a), passant('Mann', 4.1, k - 12, 4.1, k - 40, 1.1, 0x4a5a64)];
 /** Kommt von rechts, verdeckt von der Hecke, und hat Vorfahrt. */
 const vorfahrt = (k: number, ich: number, ab: number, v = 7.6, mehr: Partial<Akteur> = {}): Akteur => ({ name: 'Auto von rechts', art: 'kombi', farbe: 0x8c3a30, pfad: vonRechts(k), v, treff: { ich, er: 80 - V.spur, ab }, ...mehr });
 const durch = (o: O, i: number, x = -3.5) => o.a[i] > 80 - x;

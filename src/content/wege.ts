@@ -20,12 +20,12 @@ export const uhr = (w: Weg, i = 0) => { const m = w.um[1] + i * 2; return `${w.t
 interface Topf { roll: Kind[]; fuss: Kind[]; ruhig: Kind[]; ruhigFuss: Kind[]; schluss?: Kind[] }
 const RAD_GEFAHR: Kind[] = ['tuer', 'abbieger', 'einfahrt'];
 export const TOEPFE: Record<Exclude<WegId, 'finale'>, Topf> = {
-  schule: { roll: [...RAD_GEFAHR, 'gehweg', 'rechtsvor', 'lkw', 'zebra', 'handy'], ruhig: ['ruhig', 'roller', 'viertelruhig', 'lkwgerade', 'marktruhig', 'nachrichten'], fuss: ['luecke', 'bahn'], ruhigFuss: ['frei', 'einebahn'] },
-  training: { roll: ['tuer', 'einfahrt', 'gehweg', 'zuzweit', 'links', 'gruppe', 'falsch', 'kreisel', 'samir'], ruhig: ['scooterruhig', 'gruen', 'kreiselruhig', 'ruhig'], fuss: ['bus', 'hilfe', 'luecke'], ruhigFuss: ['busruhig', 'frei'] },
-  kino: { roll: ['tuer', 'abbieger', 'einfahrt', 'gehweg', 'rechtsvor', 'gruppe', 'lkw'], ruhig: ['ruhig', 'roller', 'viertelruhig', 'gruen'], fuss: ['luecke', 'bus', 'bahn'], ruhigFuss: ['frei', 'busruhig', 'einebahn'], schluss: ['licht', 'party', 'lichtan'] },
+  schule: { roll: [...RAD_GEFAHR, 'gehweg', 'rechtsvor', 'lkw', 'zebra', 'handy', 'schild', 'stopp'], ruhig: ['ruhig', 'roller', 'viertelruhig', 'schildfrei', 'stoppfrei', 'lkwgerade', 'marktruhig', 'nachrichten'], fuss: ['luecke', 'bahn'], ruhigFuss: ['frei', 'einebahn'] },
+  training: { roll: ['tuer', 'einfahrt', 'gehweg', 'zuzweit', 'links', 'gruppe', 'falsch', 'kreisel', 'samir', 'blaulicht', 'pfeil'], ruhig: ['scooterruhig', 'gruen', 'kreiselruhig', 'ruhig', 'sirenefern', 'pfeilfrei'], fuss: ['bus', 'hilfe', 'luecke'], ruhigFuss: ['busruhig', 'frei'] },
+  kino: { roll: ['tuer', 'abbieger', 'einfahrt', 'gehweg', 'rechtsvor', 'gruppe', 'lkw', 'schild', 'blaulicht'], ruhig: ['ruhig', 'roller', 'viertelruhig', 'gruen', 'schildfrei', 'sirenefern'], fuss: ['luecke', 'bus', 'bahn'], ruhigFuss: ['frei', 'busruhig', 'einebahn'], schluss: ['licht', 'party', 'lichtan'] },
 };
 /** Der letzte Montag: fünf Stellen aus dem ganzen Spiel, an verschiedenen Orten. */
-export const FINALE: Kind[][] = [['tuer', 'abbieger', 'einfahrt'], ['rechtsvor'], ['lkw', 'gruppe'], ['zebra', 'bus', 'bahn'], ['gehweg', 'handy', 'luecke', 'kreisel']];
+export const FINALE: Kind[][] = [['tuer', 'abbieger', 'einfahrt'], ['rechtsvor', 'schild', 'stopp'], ['lkw', 'gruppe', 'blaulicht', 'pfeil'], ['zebra', 'bus', 'bahn'], ['gehweg', 'handy', 'luecke', 'kreisel']];
 
 /** Was auf einem Weg passiert. Beim allerersten Mal steht die Reihenfolge fest, danach mischt der Zufall. */
 export function ablauf(id: WegId, erstes: boolean, zufall: () => number = Math.random): Fahrt[] {
@@ -45,7 +45,7 @@ export function ablauf(id: WegId, erstes: boolean, zufall: () => number = Math.r
 }
 
 /** Gefahren mit Rad und Scooter. */
-export const ROLLEND: Kind[] = [...RAD_GEFAHR, 'gehweg', 'rechtsvor', 'zebra', 'links', 'gruppe'];
+export const ROLLEND: Kind[] = [...RAD_GEFAHR, 'gehweg', 'rechtsvor', 'zebra', 'links', 'gruppe', 'schild', 'stopp', 'blaulicht'];
 /** Ein Duell: beide bekommen dieselben drei Gefahren, jeweils in eigener Reihenfolge. mit: welche beiden Gefahren mit Rad oder Scooter. */
 export const duellPaar = (zufall: () => number = Math.random): Kind[] => { const a = [...ROLLEND]; while (a.length > 2) a.splice(Math.min(a.length - 1, Math.floor(zufall() * a.length)), 1); return a; };
 export const duell = (mit: Kind[], zufall: () => number = Math.random): Fahrt[] => {
@@ -63,7 +63,9 @@ export const SZENEN: Record<Kind, { name: string; bild: 'gefahr' | 'ruhig' }> = 
   ruhig: { name: 'Sie wartet', bild: 'ruhig' }, frei: { name: 'Freie Straße', bild: 'ruhig' },
   rechtsvor: { name: 'Von rechts', bild: 'gefahr' }, zuzweit: { name: 'Zu zweit', bild: 'gefahr' }, links: { name: 'Links ab', bild: 'gefahr' }, lkw: { name: 'Neben dem Lkw', bild: 'gefahr' }, gruppe: { name: 'Die Fünfte', bild: 'gefahr' },
   zebra: { name: 'Zebrastreifen', bild: 'gefahr' }, bus: { name: 'Zum Bus', bild: 'gefahr' }, bahn: { name: 'Die zweite Bahn', bild: 'gefahr' }, falsch: { name: 'Falsche Seite', bild: 'gefahr' }, handy: { name: 'Drei Nachrichten', bild: 'gefahr' },
-  kreisel: { name: 'Im Kreis', bild: 'gefahr' }, samir: { name: 'Samirs Scooter', bild: 'gefahr' }, licht: { name: 'Ohne Licht', bild: 'gefahr' }, party: { name: 'Nach der Party', bild: 'gefahr' }, hilfe: { name: 'Es hat gekracht', bild: 'gefahr' }, jonas: { name: 'Jonas', bild: 'gefahr' },
+  kreisel: { name: 'Im Kreis', bild: 'gefahr' }, samir: { name: 'Samiras Scooter', bild: 'gefahr' }, licht: { name: 'Ohne Licht', bild: 'gefahr' }, party: { name: 'Nach der Party', bild: 'gefahr' }, hilfe: { name: 'Es hat gekracht', bild: 'gefahr' }, jonas: { name: 'Jonas', bild: 'gefahr' },
+  schild: { name: 'Anderes Schild', bild: 'gefahr' }, stopp: { name: 'Stoppschild', bild: 'gefahr' }, blaulicht: { name: 'Sirene bei Grün', bild: 'gefahr' }, pfeil: { name: 'Grüner Pfeil', bild: 'gefahr' },
+  schildfrei: { name: 'Zweimal Vorfahrt', bild: 'ruhig' }, stoppfrei: { name: 'Hinter der Hecke nichts', bild: 'ruhig' }, sirenefern: { name: 'Zwei Straßen weiter', bild: 'ruhig' }, pfeilfrei: { name: 'Rechts herum', bild: 'ruhig' },
   viertelruhig: { name: 'Von links', bild: 'ruhig' }, scooterruhig: { name: 'Durchs Viertel', bild: 'ruhig' }, lkwgerade: { name: 'Lkw geradeaus', bild: 'ruhig' }, gruen: { name: 'Alle fünf', bild: 'ruhig' }, marktruhig: { name: 'Einer geht rüber', bild: 'ruhig' },
   busruhig: { name: 'Bus wartet', bild: 'ruhig' }, einebahn: { name: 'Eine Bahn', bild: 'ruhig' }, nachrichten: { name: 'Nichts Eiliges', bild: 'ruhig' }, kreiselruhig: { name: 'Bus bleibt stehen', bild: 'ruhig' }, lichtan: { name: 'Mit Licht', bild: 'ruhig' },
 };

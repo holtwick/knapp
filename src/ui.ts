@@ -54,13 +54,15 @@ export class UI {
   /** Das Rad rollt von selbst. Umschauen und Bremsen sind ruhige Tasten, auffällig ist nur das Gespräch. */
   ride(k: Keys, again: boolean) {
     const hint = (t: string) => (this.keys ? `<kbd>${t}</kbd>` : '');
-    this.set(`<div class="rede" hidden></div><p class="meldung" hidden></p><p class="ohr" hidden></p><div class="mitte"></div><div class="antworten"></div><div class="tasten"><button class="taste" data-k="look">${this.tasten.links ?? 'Umschauen'}${hint('←')}</button><button class="taste${again ? ' hell' : ''}" data-k="brake">${this.tasten.rechts ?? (this.foot ? 'Warten' : 'Bremsen')}${hint('Leertaste')}</button></div>`);
+    this.set(`<div class="rede" hidden></div><p class="meldung" hidden></p><p class="ohr" hidden></p><div class="mitte"></div><div class="antworten"></div><div class="tasten"><button class="taste" data-k="look"><span>${this.tasten.links ?? 'Umschauen'}</span>${hint('Shift')}</button><button class="taste${again ? ' hell' : ''}" data-k="brake">${this.tasten.rechts ?? (this.foot ? 'Warten' : 'Bremsen')}${hint('Leertaste')}</button></div>`);
     for (const n of ['look', 'brake'] as const) {
       const b = this.body.querySelector<HTMLElement>(`[data-k=${n}]`)!, set = (v: boolean) => { b.classList.toggle('an', v); k[n](v); };
       b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); set(true); });
       for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => set(false));
     }
   }
+  /** Die linke Taste kann unterwegs ihre Aufgabe wechseln. */
+  links(text: string) { const t = this.body.querySelector('[data-k=look] span'); if (t && t.textContent !== text) t.textContent = text; }
   /** Mika sagt etwas. Mit Antworten bleibt es stehen, bis du tippst oder die Zeit um ist. */
   say(text: string, answers: string[] = [], pick: (i: number) => void = () => {}, wer = 'Mika', nachricht = false) {
     const r = this.body.querySelector<HTMLElement>('.rede'), a = this.body.querySelector<HTMLElement>('.antworten'); if (!r || !a) return;
@@ -86,6 +88,17 @@ export class UI {
     r.classList.toggle('links', side < 0); r.classList.toggle('rechts', side > 0);
     r.style.left = `${side ? (side < 0 ? w : W - w) : Math.min(W - w, Math.max(w, x))}px`; r.style.top = `${Math.max(70 + r.offsetHeight, side ? window.innerHeight * 0.36 : y - 14)}px`;
   }
+  /** „Ampel aus“: Über jedem Fahrzeug liegt eine unsichtbare Taste. Getippt wird, was am nächsten ist. */
+  kreuzung(namen: string[], text: string, tipp: (i: number) => void) {
+    this.set(`<div class="wahlfeld">${namen.map((n, i) => `<button data-i="${i}" aria-label="${n}"></button>`).join('')}</div><div class="mitte"></div><div class="unten"><p class="satz auf">${text}</p></div>`, text);
+    const f = this.body.querySelector<HTMLElement>('.wahlfeld')!;
+    f.addEventListener('click', (e) => {
+      const b = [...f.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]; if (e.detail === 0) { const i = (e.target as HTMLElement).dataset.i; if (i) tipp(Number(i)); return; }
+      const nah = b.map((q) => ({ q, d: Math.hypot(Number(q.dataset.x) - e.clientX, Number(q.dataset.y) - e.clientY) })).sort((a, c) => a.d - c.d)[0]; if (nah && nah.d < 58) tipp(Number(nah.q.dataset.i));
+    });
+  }
+  fahrzeuge(p: { x: number; y: number }[], wartet: boolean[]) { this.body.querySelectorAll<HTMLButtonElement>('.wahlfeld button').forEach((b, i) => { b.disabled = !wartet[i]; b.dataset.x = String(p[i].x); b.dataset.y = String(p[i].y); b.style.transform = `translate(${p[i].x}px,${p[i].y}px)`; }); }
+  kreuzStopp(text: string, knopf: string, go: () => void) { const u = this.body.querySelector('.unten')!; u.innerHTML = `<p class="satz auf">Knapp.</p><p class="klein auf">${text}</p><button class="knopf breit auf">${knopf}</button>`; this.live.textContent = text; this.on('.unten .knopf', go); this.focus('.unten .knopf'); }
   pressed(n: 'look' | 'brake', v: boolean) { this.body.querySelector(`[data-k=${n}]`)?.classList.toggle('an', v); }
 
   freeze(n: number, text: string) {

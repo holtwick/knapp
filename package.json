@@ -1,0 +1,35 @@
+{
+  "name": "knapp",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Knapp. Ein Spiel über die Sekunde davor.",
+  "author": "Benjamin Behnke",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && oxlint && vite build",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "upload": "npm test && npm run build && npm run upload:files",
+    "upload:files": "rsync -avz --exclude .DS_Store --exclude index.html --exclude sw.js dist/ cyon:public_html/knapp.holtwick.de/ && rsync -avz dist/index.html dist/sw.js cyon:public_html/knapp.holtwick.de/"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^14.0.2"
+    }
+  }
+}

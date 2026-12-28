@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e2124">
+<!--seo-->
+<meta name="apple-mobile-web-app-title" content="Knapp">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+/* Ladebild: steht hier, damit es vor dem Skript zu sehen ist. main.ts nimmt es nach dem ersten Bild weg. */
+html { background: #1e2124; }
+#lader { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 20px; background: #1e2124; color: #f2efe8; font: 500 17px/1.4 system-ui, sans-serif; transition: opacity .3s; }
+#lader.fertig { opacity: 0; pointer-events: none; }
+#lader svg { width: 112px; height: 112px; animation: lader-da .3s .2s both; }
+#lader circle { animation: lader-fahrt 1.5s cubic-bezier(.45, 0, .55, 1) infinite; }
+#lader p { margin: 0; padding: 0 24px; text-align: center; }
+@keyframes lader-da { from { opacity: 0; } }
+@keyframes lader-fahrt { from { transform: translateY(12px); } to { transform: translateY(-60px); } }
+@media (prefers-reduced-motion: reduce) { #lader circle { animation: none; } }
+</style>
+</head>
+<body>
+<noscript>
+<style>#lader { display: none !important; } #ohne { position: fixed; inset: 0; z-index: 11; overflow: auto; padding: 32px 20px; background: #1e2124; color: #f2efe8; font: 500 17px/1.5 system-ui, sans-serif; } #ohne > * { max-width: 34em; } #ohne a { color: #ffc20e; }</style>
+<div id="ohne">
+<h1>Knapp.</h1>
+<p>Ein kostenloses Browserspiel für 10- bis 16-Jährige. Du bist mit dem Rad, dem E-Scooter oder zu Fuß in der Stadt unterwegs. Kurz vor einem Unfall bleibt die Zeit stehen, und du siehst dieselbe Sekunde aus der Sicht der anderen Person. Dann drehst du die Zeit zurück und machst es anders.</p>
+<p>Zum Spielen braucht der Browser JavaScript. Ohne JavaScript lesbar: <a href="./scooter-regeln.html">die neuen E-Scooter-Regeln ab 1. März 2027</a>.</p>
+</div>
+</noscript>
+<div id="lader" role="status" aria-label="Knapp lädt">
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 8v48M50 8v48" stroke="#f2efe8" stroke-width="7"/><circle cx="32" cy="54" r="6" fill="#ffc20e"/></svg>
+</div>
+<script>
+// Kommt das Spiel nicht hoch (kein Netz, kein WebGL), sagt das Ladebild es, statt ewig weiterzulaufen.
+addEventListener('error', function (e) {
+  var l = document.getElementById('lader'), t = e.target;
+  if (!l || l.className || l.querySelector('p') || (t !== window && !(t.tagName === 'SCRIPT' && t.type === 'module'))) return;
+  l.innerHTML = '<p>Knapp konnte nicht starten. Bitte lade die Seite neu.</p>'; l.removeAttribute('aria-label');
+}, true);
+</script>
+<canvas id="bild" tabindex="0" aria-label="Spielszene"></canvas>
+<div id="glare"></div>
+<div id="veil"></div>
+<div id="ui"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

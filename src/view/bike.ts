@@ -2,14 +2,22 @@ import * as THREE from 'three';
 import { Bag, skin } from './bag';
 
 const SKIN = 0xb88767, HAIR = 0x2b1f1a;
-export interface Outfit { coat: number; dark: number; pack: number; pocket: number; helmet: number; jeans: number; tube: number }
+/** Haarfarben der Leute auf dem Gehweg, je nach Jacke. */
+const LEUTE = [HAIR, 0x6b4a30, 0xb08a50, 0x8d8a86, 0x8a4a22];
+/** Was unter dem Helm hervorschaut. haar wie in HAARE: 0 kurz, 1 Zopf, 2 lang. y, z: Hinterkopf, tief: so weit steht der Rucksack nach hinten. */
+function frisur(b: any, haar: number, c: number, y: number, z: number, tief: number) {
+  if (haar === 1) b.blob(0.022, 0.022, 0.022, 0xe8e6df, 0, y, z + 0.02).rod([0, y, z + 0.02], [0, y - 0.07, z + tief * 0.45], 0.02, c, 12, 0.027).rod([0, y - 0.07, z + tief * 0.45], [0, y - 0.18, z + tief * 0.92], 0.027, c, 12, 0.025).rod([0, y - 0.18, z + tief * 0.92], [0, y - 0.27, z + tief], 0.025, c, 12, 0.008);
+  if (haar === 2) { b.blob(0.108, 0.13, 0.06, c, 0, y - 0.04, z - 0.015); for (const s of [-1, -0.5, 0, 0.5, 1]) b.rod([s * 0.06, y - 0.05, z], [s * 0.085, y - 0.23, z + tief * 0.62], 0.055, c, 12, 0.04).blob(0.042, 0.05, 0.036, c, s * 0.085, y - 0.235, z + tief * 0.62); }
+  return b;
+}
+export interface Outfit { coat: number; dark: number; pack: number; pocket: number; helmet: number; jeans: number; tube: number; haar?: number; haarfarbe?: number }
 export const YOU: Outfit = { coat: 0x2f4a60, dark: 0x263c4e, pack: 0xffc20e, pocket: 0xe5aa06, helmet: 0xeeebe2, jeans: 0x31363f, tube: 0xe2e3e2 };
 /** Aus den gewählten Farben wird ein ganzes Outfit, die dunkleren Töne ergeben sich. */
-export const outfit = (f: { rucksack: number; helm: number; jacke: number; rad: number }): Outfit => {
+export const outfit = (f: { rucksack: number; helm: number; jacke: number; rad: number }, haar = 0, haarfarbe = HAIR): Outfit => {
   const tief = (c: number, k: number) => new THREE.Color(c).multiplyScalar(k).getHex();
-  return { ...YOU, coat: f.jacke, dark: tief(f.jacke, 0.7), pack: f.rucksack, pocket: tief(f.rucksack, 0.76), helmet: f.helm, tube: f.rad };
+  return { ...YOU, coat: f.jacke, dark: tief(f.jacke, 0.7), pack: f.rucksack, pocket: tief(f.rucksack, 0.76), helmet: f.helm, tube: f.rad, haar, haarfarbe };
 };
-export const MIKA: Outfit = { coat: 0x8e3b34, dark: 0x6f2d28, pack: 0x4a5560, pocket: 0x3c4650, helmet: 0x2c3a3a, jeans: 0x4a5a70, tube: 0x2f6a5c };
+export const MIKA: Outfit = { coat: 0x8e3b34, dark: 0x6f2d28, pack: 0x4a5560, pocket: 0x3c4650, helmet: 0x2c3a3a, jeans: 0x4a5a70, tube: 0x2f6a5c, haar: 1, haarfarbe: 0x8a4a22 };
 const up = new THREE.Vector3(0, 1, 0);
 const span = (m: any, p: any, q: any) => { m.position.copy(p).add(q).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(up, q.clone().sub(p).normalize()); };
 
@@ -48,7 +56,7 @@ export function makeRider(c: Outfit, leer = false): any {
   // Der Rucksack sitzt mit etwas Abstand hinter dem Rücken
   body.soft(0.27, 0.4, 0.15, 0.06, c.pack, 0, 1.235, 0.292, -0.4).soft(0.2, 0.17, 0.06, 0.028, c.pocket, 0, 1.11, 0.402, -0.4).box(0.19, 0.018, 0.012, 0xf4f4ee, 0, 1.208, 0.42, -0.4);
   // Kopf mit Helm
-  body.blob(0.088, 0.115, 0.1, SKIN, 0, 1.6, -0.105).blob(0.094, 0.085, 0.085, HAIR, 0, 1.585, -0.06);
+  body.blob(0.088, 0.115, 0.1, SKIN, 0, 1.6, -0.105).blob(0.094, 0.085, 0.085, c.haarfarbe ?? HAIR, 0, 1.585, -0.06); frisur(body, c.haar ?? 0, c.haarfarbe ?? HAIR, 1.585, 0.015, 0.35);
   for (const s of [-1, 1]) body.blob(0.015, 0.028, 0.02, SKIN, s * 0.09, 1.59, -0.09);
   body.add(new THREE.SphereGeometry(1, 22, 12, 0, 6.2832, 0, 1.62), c.helmet, 0, 1.63, -0.1, 0.1, 0, 0, [0.122, 0.125, 0.152]);
   for (const x of [-0.055, 0, 0.055]) body.blob(0.012, 0.012, 0.085, 0x24282c, x, 1.752 - Math.abs(x) * 0.42, -0.075, 0.12);
@@ -117,7 +125,7 @@ export function makeWalker(coat: number, bag = false, you?: Outfit): any {
   } else b.blob(0.2, 0.2, 0.13, coat, 0, 1.33, 0).blob(0.18, 0.27, 0.13, coat, 0, 1.1, 0).add(new THREE.CylinderGeometry(0.17, 0.21, 0.34, 16), coat, 0, 0.87, 0, 0, 0, 0, [1, 1, 0.72]);
   b.rod([0, 1.46, 0], [0, 1.56, -0.01], 0.05, 0xa87b5e, 10).blob(0.105, 0.06, 0.09, you ? you.dark : 0x8b3f35, 0, 1.49, 0);
   const head = new THREE.Group(); head.position.y = 1.55;
-  head.add(new Bag().blob(0.085, 0.115, 0.1, 0xa87b5e, 0, 0.09, -0.015).blob(0.096, 0.1, 0.105, HAIR, 0, 0.13, 0.015).blob(0.014, 0.018, 0.02, 0xa87b5e, 0, 0.08, -0.115).mesh({ rough: 0.92 }));
+  const hc = you?.haarfarbe ?? LEUTE[coat % LEUTE.length]; head.add(frisur(new Bag().blob(0.085, 0.115, 0.1, 0xa87b5e, 0, 0.09, -0.015).blob(0.096, 0.1, 0.105, hc, 0, 0.13, 0.015).blob(0.014, 0.018, 0.02, 0xa87b5e, 0, 0.08, -0.115), you ? you.haar ?? 0 : bag ? 2 : 0, hc, 0.09, 0.1, you ? 0.24 : 0.08).mesh({ rough: 0.92 }));
   if (bag) b.soft(0.1, 0.26, 0.3, 0.03, 0x6a4a30, 0.27, 0.92, 0.02).rod([0.24, 1.05, 0.02], [-0.12, 1.45, 0], 0.012, 0x6a4a30);
   o.add(b.mesh({ rough: 0.92 }), head);
   const limb = (s: number, arm: boolean) => {

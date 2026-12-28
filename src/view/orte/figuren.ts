@@ -10,10 +10,10 @@ import { schein } from './bauen';
 
 export const KLEID: Record<string, Outfit> = {
   mika: MIKA,
-  gruen: { ...YOU, coat: 0x4a6a4a, dark: 0x385238, pack: 0x2f3a44, pocket: 0x26303a, helmet: 0xc8772d, tube: 0x6b2f2a },
-  blau: { ...YOU, coat: 0x3f6a86, dark: 0x30536a, pack: 0x7a4a3a, pocket: 0x643c30, helmet: 0xe8e6df, tube: 0x2a2d31 },
-  grau: { ...YOU, coat: 0x8a8578, dark: 0x6d695f, pack: 0x35506b, pocket: 0x2a4056, helmet: 0x7d2d28, tube: 0x9aa39c },
-  samir: { ...YOU, coat: 0x35393e, dark: 0x282b2f, pack: 0xb8522f, pocket: 0x964224, helmet: 0x17191c, tube: 0x17191c },
+  gruen: { ...YOU, coat: 0x4a6a4a, dark: 0x385238, pack: 0x2f3a44, pocket: 0x26303a, helmet: 0xc8772d, tube: 0x6b2f2a, haar: 1, haarfarbe: 0x5a3a22 },
+  blau: { ...YOU, coat: 0x3f6a86, dark: 0x30536a, pack: 0x7a4a3a, pocket: 0x643c30, helmet: 0xe8e6df, tube: 0x2a2d31, haarfarbe: 0x9a7442 },
+  grau: { ...YOU, coat: 0x8a8578, dark: 0x6d695f, pack: 0x35506b, pocket: 0x2a4056, helmet: 0x7d2d28, tube: 0x9aa39c, haar: 2, haarfarbe: 0xb98a4e },
+  samir: { ...YOU, coat: 0x35393e, dark: 0x282b2f, pack: 0xb8522f, pocket: 0x964224, helmet: 0x17191c, tube: 0x17191c, haar: 2, haarfarbe: 0x1d1715 },
 };
 const licht = (c: number) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
 /** Bremslicht und Fahrlicht auf dem Boden, für Autos, die beides noch nicht haben. */

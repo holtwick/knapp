@@ -84,6 +84,7 @@ export interface Szenario {
   dazu?(o: O, b: State, brake: boolean, dt: number): void;
   hit?(o: O, st: State): boolean; over(o: O, st: State): boolean; erkannt?(o: O, st: State): boolean;
   fragen?: Frage[]; dreh: number; weit?: number; links?: string; rechts?: string; rewind?: number;
+  zeichenAb?: number;                                      // links: Bis hierhin schaut die linke Taste, erst danach gibt sie das Zeichen
   ampel?(o: O, st: State): [number, number];               // 0 Rot, 1 Rot-Gelb, 2 Grün, 3 Gelb: deine Richtung, Querrichtung
   blick?: Blick; werte(o: O, st: State, v: Verlauf): Teil; text?: Text; stopp?: { gross: string; text: string };
   filmt?: boolean;                                         // Am Ende kommt immer der Blickwechsel, einen Stopp gibt es nicht
@@ -127,6 +128,8 @@ export function siehst(st: State, i: number): boolean {
   if (!istDa(st, i)) return false; const k = koerper(st, i), m = meinKopf(st), { ort, decken } = szenario(st);
   return [toWorld(k, k.len / 2 - 0.2, 0), k, ...corners(k)].some((p) => Math.hypot(p.x - m.x, p.y - m.y) < 45 && freieSicht(ort, m, p) && !decken?.some((r) => blocks(r, m, p)));
 }
+/** Gibt die linke Taste hier ein Zeichen, statt umzuschauen? */
+export const zeigtAn = (st: State) => { const sz = szenario(st); return !!sz.links && st.o!.s >= (sz.zeichenAb ?? 0); };
 /** Kleinster Abstand zweier Rechtecke. */
 export function abstand(a: Rect, b: Rect): number {
   if (overlap(a, b)) return 0;

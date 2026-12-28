@@ -1,6 +1,6 @@
 // Zeigt die Szenen an den neuen Orten: stellt alle auf, richtet die Kamera ein und kümmert sich um Licht und Wetter.
 import * as THREE from 'three';
-import { type Akteur, type OrtId, type Ziel, ich, istAuto, istDa, kurve, szenario, wo } from '../../orte/motor';
+import { type Akteur, type OrtId, type Ziel, ich, istAuto, istDa, kurve, szenario, wo, zeigtAn } from '../../orte/motor';
 import type { State } from '../../sim/world';
 import { type P, bearing, clamp, lerp, smooth, toWorld } from '../../sim/geom';
 import { SCENE as S } from '../../sim/scene';
@@ -95,7 +95,7 @@ export class Ortsbuehne {
     const rollt = art === 'roller' || art === 'zuzweit' || (art === 'schieben' && sz.unterwegs === 'roller'), radelt = art === 'rad', fuss = art === 'gehen' || art === 'rennen' || (art === 'schieben' && !rollt), crank = o.s * 1.35 - (o.v < 0.3 ? 0 : 0);
     s.rider.visible = zeig && radelt; s.roller.visible = zeig && rollt; s.self.visible = zeig && fuss;
     const setze = (g: any, q: P = me) => { g.position.set(q.x, h, -q.y); g.rotation.set(0, -me.h, 0); };
-    if (radelt) { setze(s.rider); s.rider.pose(o.s, crank, Math.sin(crank) * 0.02 * clamp(o.v, 0, 1), smooth(this.steh)); s.rider.rotation.x = this.bremse * -0.018; s.rider.zeige(!!sz.links && o.schau); for (const q of s.rider.lichter) q.visible = !sz.lichtAus?.(o); }
+    if (radelt) { setze(s.rider); s.rider.pose(o.s, crank, Math.sin(crank) * 0.02 * clamp(o.v, 0, 1), smooth(this.steh)); s.rider.rotation.x = this.bremse * -0.018; s.rider.zeige(o.schau && zeigtAn(st)); for (const q of s.rider.lichter) q.visible = !sz.lichtAus?.(o); }
     if (rollt) { setze(s.roller); s.roller.pose(o.s, st.t, smooth(this.absteigen), Math.sin(st.t * 2.1) * 0.012 * clamp(o.v, 0, 1)); }
     if (fuss) {
       const schiebt = art === 'schieben'; setze(s.self, schiebt ? toWorld(me, 0, -0.42) : me); s.self.walk(o.s * (art === 'rennen' ? 0.62 : 1), st.t); if (schiebt) s.self.glieder[3].rotation.set(0.85, 0, 0.12);

@@ -1,7 +1,8 @@
 // Welche Fahrten es gibt, und was in ihnen gesagt wird. Die Reihenfolge steht in wege.ts.
 import type { Kind } from '../sim/scene';
 
-export interface Fahrt { kind: Kind; spot: number }
+/** mann: An der ersten Straße sitzt mal eine Frau, mal ein Mann im Auto. Das entscheidet der Zufall beim Losfahren. */
+export interface Fahrt { kind: Kind; spot: number; mann?: boolean }
 export const ALLE: Kind[] = ['abbieger', 'tuer', 'einfahrt', 'ruhig', 'luecke', 'frei', 'gehweg', 'roller',
   'rechtsvor', 'zuzweit', 'links', 'lkw', 'gruppe', 'zebra', 'bus', 'bahn', 'falsch', 'handy', 'kreisel', 'samir', 'licht', 'party', 'hilfe', 'jonas', 'schild', 'stopp', 'blaulicht', 'pfeil',
   'viertelruhig', 'scooterruhig', 'lkwgerade', 'gruen', 'marktruhig', 'busruhig', 'einebahn', 'nachrichten', 'kreiselruhig', 'lichtan', 'schildfrei', 'stoppfrei', 'sirenefern', 'pfeilfrei'];
@@ -13,7 +14,7 @@ export const TEXTE = alle({
   abbieger: {
     regel: 'rechtsabbieger', satz: 'Recht gehabt.<br>Trotzdem knapp.', recht: 'Du durftest zuerst. Sie hätte warten müssen.',
     zitat: '„Ich hab geschaut.<br>Da war niemand.“', zitatMika: '„Ein Rad hab ich gesehen.<br>Das zweite nicht.“', blick: 'Ein Blick über die Schulter.<br>Der hat gefehlt.',
-    zahl: 'Die Sekunden sagen, wie viel Zeit zwischen ihr und dir an derselben Stelle lag. Unter einer Sekunde ist knapp.',
+    zahl: 'Die Sekunden sagen, wie viel Zeit zwischen dem Auto und dir an derselben Stelle lag. Unter einer Sekunde ist knapp.',
   },
   tuer: {
     regel: 'autotuer', satz: 'Recht gehabt.<br>Trotzdem knapp.', recht: 'Du durftest da fahren. Sie hätte erst schauen müssen.',
@@ -36,3 +37,10 @@ export const TEXTE = alle({
     zahl: 'Mit Tempo 20 brauchst du samt Schreck knapp neun Meter bis zum Stehen. Von der Tür in deinen Weg sind es zwei Schritte.', er: 'Seine Augen.',
   },
 });
+/** Was anders heißt, wenn ein Mann im Auto sitzt. */
+export const MANN: Partial<Record<keyof typeof TEXTE, Partial<Text>>> = {
+  abbieger: { recht: 'Du durftest zuerst. Er hätte warten müssen.', er: 'Seine Augen.' },
+  tuer: { recht: 'Du durftest da fahren. Er hätte erst schauen müssen.', blick: 'Im Spiegel warst du zu sehen.<br>Er hat nicht hingeschaut.', er: 'Seine Augen.' },
+  einfahrt: { recht: 'Du durftest zuerst. Er hätte sich einweisen lassen müssen.', zahl: 'Sein Kopf ist gut zwei Meter vom Heck entfernt. Wenn er um die Mauer schauen kann, steht das Auto längst auf dem Gehweg.', er: 'Seine Augen.' },
+  luecke: { satz: 'Er konnte dich<br>nicht sehen.', recht: 'Und er durfte fahren. Diesmal hättest du warten müssen.', zahl: 'Er fährt gut 40 und braucht rund 20 Meter bis zum Stehen. Wer ohne Halt hervorkommt, lässt ihm keine zehn.', er: 'Seine Augen.' },
+};

@@ -1,13 +1,13 @@
 // Der Spielstand. Liegt nur auf dem Gerät und verlässt es nie.
 import type { Kind } from './sim/scene';
 import { type WegId, WEGE } from './content/wege';
-import { type Wahl, AB, TEILE } from './content/farben';
+import { type Wahl, AB, HAARE, HAARFARBEN, TEILE } from './content/farben';
 import { ALLE } from './content/fahrten';
 
 export interface Grenze { steht: number; trifft: number }   // höchstes Tempo ohne Aufprall, niedrigstes mit
-export interface Stand { erlebt: Kind[]; ziele: Record<WegId, boolean[]>; wahl: Wahl; seite: number; crash: Record<string, Grenze>; wege: number; frage: number; kreuzung: number }
+export interface Stand { erlebt: Kind[]; ziele: Record<WegId, boolean[]>; wahl: Wahl; seite: number; crash: Record<string, Grenze>; wege: number; frage: number; kreuzung: number; haar: number; haarfarbe: number }   // haar und haarfarbe: −1 = noch nicht gewählt
 
-const leer = (): Stand => ({ erlebt: [], ziele: { schule: [false, false, false], training: [false, false, false], kino: [false, false, false], finale: [false, false, false] }, wahl: { rucksack: 0, helm: 0, jacke: 0, rad: 0 }, seite: 0, crash: {}, wege: 0, frage: 0, kreuzung: 0 });
+const leer = (): Stand => ({ erlebt: [], ziele: { schule: [false, false, false], training: [false, false, false], kino: [false, false, false], finale: [false, false, false] }, wahl: { rucksack: 0, helm: 0, jacke: 0, rad: 0 }, seite: 0, crash: {}, wege: 0, frage: 0, kreuzung: 0, haar: -1, haarfarbe: -1 });
 
 /** Liest den Stand und nimmt nur, was passt. alt: der Eintrag aus der Zeit vor den Wegen. */
 export function lies(roh: string | null, alt: string | null): Stand {
@@ -18,6 +18,7 @@ export function lies(roh: string | null, alt: string | null): Stand {
     if (Array.isArray(k.erlebt)) s.erlebt = ALLE.filter((a) => k.erlebt.includes(a));
     for (const w of WEGE) if (Array.isArray(k.ziele?.[w.id])) s.ziele[w.id] = [0, 1, 2].map((i) => k.ziele[w.id][i] === true);
     s.seite = zahl(k.seite); s.wege = zahl(k.wege); s.frage = zahl(k.frage); s.kreuzung = zahl(k.kreuzung);
+    const eine = (v: unknown, n: number) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) < n ? (v as number) : -1); s.haar = eine(k.haar, HAARE.length); s.haarfarbe = eine(k.haarfarbe, HAARFARBEN.length);
     for (const [n, g] of Object.entries((k.crash ?? {}) as Record<string, Grenze>)) if (g) s.crash[n] = { steht: zahl(g.steht), trifft: zahl(g.trifft) };
     for (const t of TEILE) { const f = zahl(k.wahl?.[t]); s.wahl[t] = Number.isInteger(f) && f < AB.length && AB[f] <= anzahl(s) ? f : 0; }
     return s;

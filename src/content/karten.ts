@@ -17,7 +17,7 @@ export const RAD: Regelkarte[] = [
 ];
 export const SCHILDER: Regelkarte[] = [
   { bild: 'z260', lage: 'Die Abkürzung am Fluss.', geht: true, antwort: 'Mit dem Rad erlaubt', warum: 'Gesperrt ist sie für Autos, Motorräder und Mofas.', quelle: '§ 41 StVO, Zeichen 260' },
-  { bild: 'z267', lage: 'Es sind nur hundert Meter bis zu Samir.', geht: false, antwort: 'Einfahrt verboten', warum: 'Von vorn kommt dir jemand entgegen. Schieben geht, auf dem Gehweg.', quelle: '§ 41 StVO, Zeichen 267' },
+  { bild: 'z267', lage: 'Es sind nur hundert Meter bis zu Samira.', geht: false, antwort: 'Einfahrt verboten', warum: 'Von vorn kommt dir jemand entgegen. Schieben geht, auf dem Gehweg.', quelle: '§ 41 StVO, Zeichen 267' },
   { bild: 'z267frei', lage: 'Eine Straße weiter. Hier hängt noch etwas darunter.', geht: true, antwort: 'Mit dem Rad erlaubt', warum: 'Das kleine Schild macht die Ausnahme. Autos dürfen nicht hinein.', quelle: '§ 41 StVO, Zeichen 267' },
   { bild: 'z239', lage: 'Breit, glatt und kein Mensch zu sehen.', geht: false, antwort: 'Nur zu Fuß', warum: 'Schieben darfst du.', quelle: '§ 41 StVO, Zeichen 239' },
   { bild: 'z250', lage: 'Der Weg dahinter ist völlig leer.', geht: false, antwort: 'Für alle Fahrzeuge gesperrt', warum: 'Dein Rad ist auch eines. Schieben darfst du es.', quelle: '§ 41 StVO, Zeichen 250' },

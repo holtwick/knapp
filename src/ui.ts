@@ -54,13 +54,15 @@ export class UI {
   /** Das Rad rollt von selbst. Umschauen und Bremsen sind ruhige Tasten, auffällig ist nur das Gespräch. */
   ride(k: Keys, again: boolean) {
     const hint = (t: string) => (this.keys ? `<kbd>${t}</kbd>` : '');
-    this.set(`<div class="rede" hidden></div><p class="meldung" hidden></p><p class="ohr" hidden></p><div class="mitte"></div><div class="antworten"></div><div class="tasten"><button class="taste" data-k="look">${this.tasten.links ?? 'Umschauen'}${hint('←')}</button><button class="taste${again ? ' hell' : ''}" data-k="brake">${this.tasten.rechts ?? (this.foot ? 'Warten' : 'Bremsen')}${hint('Leertaste')}</button></div>`);
+    this.set(`<div class="rede" hidden></div><p class="meldung" hidden></p><p class="ohr" hidden></p><div class="mitte"></div><div class="antworten"></div><div class="tasten"><button class="taste" data-k="look"><span>${this.tasten.links ?? 'Umschauen'}</span>${hint('Shift')}</button><button class="taste${again ? ' hell' : ''}" data-k="brake">${this.tasten.rechts ?? (this.foot ? 'Warten' : 'Bremsen')}${hint('Leertaste')}</button></div>`);
     for (const n of ['look', 'brake'] as const) {
       const b = this.body.querySelector<HTMLElement>(`[data-k=${n}]`)!, set = (v: boolean) => { b.classList.toggle('an', v); k[n](v); };
       b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); set(true); });
       for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => set(false));
     }
   }
+  /** Die linke Taste kann unterwegs ihre Aufgabe wechseln. */
+  links(text: string) { const t = this.body.querySelector('[data-k=look] span'); if (t && t.textContent !== text) t.textContent = text; }
   /** Mika sagt etwas. Mit Antworten bleibt es stehen, bis du tippst oder die Zeit um ist. */
   say(text: string, answers: string[] = [], pick: (i: number) => void = () => {}, wer = 'Mika', nachricht = false) {
     const r = this.body.querySelector<HTMLElement>('.rede'), a = this.body.querySelector<HTMLElement>('.antworten'); if (!r || !a) return;

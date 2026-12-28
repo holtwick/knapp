@@ -4,7 +4,7 @@ import { type State, DT, carPose, eye, istRoller, lookShows, over, reacting, sTu
 import { SIM } from './sim/szenen';
 import { inAuto, sichtVon, verdeckt as verborgen } from './sicht';
 import { BAUPLAENE } from './orte';
-import { type Frage, antworte, istOrt, melde, misch, szenario } from './orte/motor';
+import { type Frage, antworte, istOrt, melde, misch, szenario, zeigtAn } from './orte/motor';
 import { KALENDER } from './orte/hilfe';
 import { DANACH, DAVOR, TIPPT, verlauf } from './content/jonas';
 import { bearing, clamp, lerp, smooth } from './sim/geom';
@@ -20,7 +20,7 @@ import { type Blatt, ankunft, duellEnde, farben, galerie, stadtplan, uebergabe }
 import { tafel, verdeckt, zu } from './tafel';
 import { outfit } from './view/bike';
 import { rule } from './content/rules';
-import { farbwerte } from './content/farben';
+import { HAARE, HAARFARBEN, farbwerte } from './content/farben';
 import { Stage } from './view/stage';
 import { type Mix, Sound } from './audio';
 import { UI } from './ui';
@@ -48,6 +48,7 @@ let dragX = 0, dragAt = 0, autoFrom = 0, autoTo = -1;
 const stand: Stand = lies(hole('knapp.stand'), hole('knapp.fahrten'));
 const merke = () => { if (!wahl.has('alles')) lege('knapp.stand', JSON.stringify(stand)); };
 const wahl = new URLSearchParams(location.search);
+if (stand.haar < 0 || stand.haarfarbe < 0) { const irgendeine = (v: number, n: number) => (v < 0 ? Math.floor(Math.random() * n) : v); stand.haar = irgendeine(stand.haar, HAARE.length); stand.haarfarbe = irgendeine(stand.haarfarbe, HAARFARBEN.length); merke(); }  // beim ersten Start wählt der Zufall
 /** Der heutige Tag. Zum Ansehen der späteren Fassung: ?datum=2027-03-01 */
 const heute = /^\d{4}-\d\d-\d\d$/.test(wahl.get('datum') ?? '') ? wahl.get('datum')! : tag();
 KALENDER.neu = neu(heute); melde(BAUPLAENE);
@@ -77,6 +78,7 @@ const fade = (fn: () => void, out = 0.22, into = 0.4) => { if (!cut) cut = { fn,
 const letGo = () => { brake = looking = false; lookMin = 0; };
 
 function begin() {
+  fahrt.mann ??= Math.random() < 0.5; stage.amSteuer(fahrt.mann);
   log = [start(fahrt.kind, fahrt.spot)]; stage.tageszeit(lichtVon()); ui.tasten = {}; lesen = 0; thread = []; ui.handy('');
   if (ort()) { beginOrt(); return; }
   const foot = ui.foot = zuFuss(fahrt.kind); who = 0;
@@ -92,7 +94,7 @@ function begin() {
 /** Regen und Nacht bringt die Szene mit, sonst gilt auf einem Weg dessen Tageszeit. */
 function lichtVon(): Weg['licht'] { const l = ort()?.licht; return l === 'regen' || l === 'nacht' ? l : spiel.art === 'weg' ? spiel.weg.licht : l ?? 'morgen'; }
 function beginOrt() {
-  const sz = ort()!, vorrat = fragenFuer(spiel.art === 'weg' ? spiel.weg.id : 'schule'); ui.foot = sz.unterwegs === 'fuss'; ui.tasten = { links: sz.links, rechts: sz.rechts }; who = 0;
+  const sz = ort()!, vorrat = fragenFuer(spiel.art === 'weg' ? spiel.weg.id : 'schule'); ui.foot = sz.unterwegs === 'fuss'; ui.tasten = { links: zeigtAn(log[0]) ? sz.links : undefined, rechts: sz.rechts }; who = 0;
   lines = (sz.fragen ?? []).map((f, n) => ({ ...(f.linien ? f.linien[stand.frage % f.linien.length] : vorrat[(stand.frage + n) % vorrat.length]), y: f.s, n, f })); stand.frage++; talk = { line: null, t: 0 };
   at = 0; acc = 0; ramp = 1; tail = null; look = 0; letGo(); reacted = looked = glanced = braked = false; sawHer = false; round++; kopf(); ride(false);
 }
@@ -161,7 +163,7 @@ function zeigGalerie() {
 }
 function zeigFarben() {
   stage.aufraeumen(); stage.tageszeit('nachmittag'); ui.leer(); to('farben');
-  farben(stand, { waehl: () => { stage.zieheAn(outfit(farbwerte(stand.wahl))); bilder = {}; merke(); }, zu: () => menue() });
+  farben(stand, { waehl: () => { stage.zieheAn(outfit(farbwerte(stand.wahl), stand.haar, HAARFARBEN[stand.haarfarbe][1])); bilder = {}; merke(); }, zu: () => menue() });
 }
 
 /** Eine Strecke ist geschafft. Einzeln gibt es das Ergebnisblatt, unterwegs nur einen Zuruf, dann geht es weiter. */
@@ -345,22 +347,26 @@ canvas.addEventListener('pointermove', (e) => {
   at = clamp(dragAt + (((e.clientX - dragX) / Math.min(window.innerWidth, 700)) * weit() * 1.15) / DT, minAt(), end());
 });
 addEventListener('contextmenu', (e) => e.preventDefault());
-const isBrake = (k: string) => k === ' ' || k === 'ArrowDown', isLook = (k: string) => k === 'ArrowLeft' || k === 'ArrowUp';
+const isBrake = (k: string) => k === ' ' || k === 'ArrowDown', isLook = (k: string) => k === 'Shift' || k === 'Meta' || k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp';  // Wohin der Blick geht, bestimmt die Szene
 addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.ctrlKey || e.altKey || (e.metaKey && e.key !== 'Meta' && !isBrake(e.key))) return;  // Mit Cmd bleiben die Kürzel des Browsers frei, Bremsen geht trotzdem
   const onButton = (e.target as HTMLElement).closest?.('button, a');
   if ((mode === 'ride' || mode === 'steuer') && !(onButton && (e.key === 'Enter' || e.key === 'Tab'))) {
     if (isBrake(e.key) || isLook(e.key)) e.preventDefault();
     if (isBrake(e.key)) { brake = true; ui.pressed('brake', true); }
     if (isLook(e.key) && !e.repeat) { looking = true; lookMin = 0.8; ui.pressed('look', true); }
   }
-  if (mode === 'ride' && (e.key === '1' || e.key === '2')) answer(Number(e.key) - 1);
+  // Mit gedrückter Umschalttaste liefert die 1 ein „!“, deshalb zählt auch die Taste selbst.
+  const zahl = /^[12]$/.test(e.key) ? e.key : /^(?:Digit|Numpad)([12])$/.exec(e.code)?.[1];
+  if (mode === 'ride' && zahl) answer(Number(zahl) - 1);
   if (mode === 'rewind') {
     const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
     if (d) { e.preventDefault(); autoTo = -1; at = clamp(at + d * 9, minAt(), end()); }
   }
 });
-addEventListener('keyup', (e) => { if (isBrake(e.key)) { brake = false; ui.pressed('brake', false); } if (isLook(e.key)) { looking = false; ui.pressed('look', false); } });
+addEventListener('keyup', (e) => { if (isBrake(e.key)) { brake = false; ui.pressed('brake', false); } if (isLook(e.key)) { looking = false; ui.pressed('look', false); }
+  // Der Mac meldet bei gedrücktem Cmd nicht, dass eine andere Taste losgelassen wurde. Wer weiter bremst, löst durch die Tastenwiederholung gleich neu aus.
+  if (e.key === 'Meta') { brake = false; ui.pressed('brake', false); } });
 addEventListener('blur', letGo);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); sound.sleep(); } else if (mode !== 'title' && mode !== 'plan') sound.unlock(); });
 
@@ -373,7 +379,8 @@ function frame(dt: number) {
     const c = cut, was = c.t; c.t += dt; if (was < c.out && c.t >= c.out) c.fn();
     if (cut === c) { shade = c.t < c.out ? (c.hart ? 1 : c.t / c.out) : 1 - (c.t - c.out) / c.in; if (c.t > c.out + c.in) cut = null; }
   }
-  const schaut = mode === 'ride' && (looking || lookMin > 0), zeichen = !!ort()?.links;  // An einer Stelle gibt die linke Taste ein Zeichen
+  const schaut = mode === 'ride' && (looking || lookMin > 0), zeichen = !!ort() && zeigtAn(log[end()]);  // An einer Stelle gibt die linke Taste ein Zeichen
+  if (mode === 'ride' && ort()?.links) ui.links(zeichen ? ort()!.links! : 'Umschauen');
   look += ((schaut && !zeichen ? -1 : 0) - look) * (1 - Math.exp(-dt * (calm ? 30 : 9)));
   if (mode === 'steuer' || mode === 'stopp') { steuern(dt); veil.style.opacity = String(clamp(shade, 0, 1)); return; }
   if (mode === 'crash') { crashen(dt); veil.style.opacity = String(clamp(shade, 0, 1)); return; }
@@ -385,7 +392,7 @@ function frame(dt: number) {
   else if (mode === 'jonas') {
     // Man sieht nur sein Handy. Schwarz wird es, bevor etwas passiert.
     mix = 'ride'; acc += dt; while (acc >= DT && !cut) { acc -= DT; log.push(step(log[end()], false)); if (over(log[end()])) { ui.leer(); ui.handy(''); lesen = 0; sound.still(); cut = { fn: () => herView('jonas'), t: 0, out: 1.6, in: 1, hart: true }; } } at = end(); shown = log[at];
-    const tippen = TIPPT.slice(0, Math.max(0, Math.round((since - 4.2) * 2.6))); if (lesen > 0.4 && cut === null) ui.handy(`<p><b>Samir</b>Wo bleibt ihr?</p><p><b>Mika</b>Stehen schon am Tor.</p>${tippen ? `<p class="ich">${tippen}</p>` : ''}`);
+    const tippen = TIPPT.slice(0, Math.max(0, Math.round((since - 4.2) * 2.6))); if (lesen > 0.4 && cut === null) ui.handy(`<p><b>Samira</b>Wo bleibt ihr?</p><p><b>Mika</b>Stehen schon am Tor.</p>${tippen ? `<p class="ich">${tippen}</p>` : ''}`);
   } else if (mode === 'ride') {
     mix = 'ride'; ramp = Math.min(1, ramp + dt * 0.7); acc += dt * ramp;
     while (acc >= DT) {
@@ -472,7 +479,7 @@ function crashen(dt: number) {
   sound.crash(laeuft ? lauf.v : 0, Math.abs(lauf.front), lauf.bremst && lauf.v > 0.5);
 }
 
-stage.zieheAn(outfit(farbwerte(stand.wahl)));
+stage.zieheAn(outfit(farbwerte(stand.wahl), stand.haar, HAARFARBEN[stand.haarfarbe][1]));
 const wish = wahl.get('fahrt') as Fahrt['kind'];
 if (ALLE.includes(wish) || (!stand.wege && !stand.erlebt.length)) {
   const einzel = ALLE.includes(wish); if (einzel) fahrt = { kind: wish, spot: 1 };

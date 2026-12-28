@@ -2,7 +2,7 @@
 import { type Kind } from './sim/scene';
 import { type Fahrt, ALLE } from './content/fahrten';
 import { type Weg, type WegId, SPULEN, SZENEN, WEGE, ZIELE, reihe, uhr } from './content/wege';
-import { AB, FARBEN, TEILE, type Teil } from './content/farben';
+import { AB, FARBEN, HAARE, HAARFARBEN, TEILE } from './content/farben';
 import { neu, tageBis } from './content/maerz';
 import { type Spiel, type Stand, anzahl, fehlt, wegFrei } from './stand';
 import { type Result } from './wertung';
@@ -60,12 +60,12 @@ export function galerie(s: Stand, bilder: Partial<Record<Kind, string>>, go: { s
   });
 }
 
-export function farben(s: Stand, go: { waehl: (t: Teil, i: number) => void; zu: () => void }) {
+export function farben(s: Stand, go: { waehl: () => void; zu: () => void }) {
   const n = anzahl(s);
   tafel({
     kopf: 'Farben', ganz: false, rechts: ['Fertig', go.zu],
-    html: TEILE.map((t) => `<div class="farbreihe"><span>${FARBEN[t].name}</span><div>${FARBEN[t].farben.map(([name, c], i) => { const f = AB[i] - n; return `<button class="farbe ${s.wahl[t] === i ? 'an' : ''}" data-a="${t}-${i}" ${f > 0 ? 'disabled' : ''} aria-pressed="${s.wahl[t] === i}" aria-label="${name}${f > 0 ? `, noch ${f} Ziele` : ''}" style="--f:#${c.toString(16).padStart(6, '0')}">${f > 0 ? `<b>${AB[i]}</b>` : ''}</button>`; }).join('')}</div></div>`).join('') + `<p class="wie">Die Zahl sagt, ab wie vielen Zielen es die Farbe gibt. Du hast ${n}.</p>`,
-    taten: Object.fromEntries(TEILE.flatMap((t) => AB.map((_, i) => [`${t}-${i}`, () => { s.wahl[t] = i; go.waehl(t, i); farben(s, go); }]))),
+    html: `<div class="farbreihe"><span>Haare</span><div class="haare">${HAARE.map((t, i) => `<button class="schalter ${s.haar === i ? 'an' : ''}" data-a="haar-${i}" aria-pressed="${s.haar === i}">${t}</button>`).join('')}</div></div><div class="farbreihe"><span>Haarfarbe</span><div>${HAARFARBEN.map(([name, c], i) => `<button class="farbe ${s.haarfarbe === i ? 'an' : ''}" data-a="haarfarbe-${i}" aria-pressed="${s.haarfarbe === i}" aria-label="${name}" style="--f:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div></div>` + TEILE.map((t) => `<div class="farbreihe"><span>${FARBEN[t].name}</span><div>${FARBEN[t].farben.map(([name, c], i) => { const f = AB[i] - n; return `<button class="farbe ${s.wahl[t] === i ? 'an' : ''}" data-a="${t}-${i}" ${f > 0 ? 'disabled' : ''} aria-pressed="${s.wahl[t] === i}" aria-label="${name}${f > 0 ? `, noch ${f} Ziele` : ''}" style="--f:#${c.toString(16).padStart(6, '0')}">${f > 0 ? `<b>${AB[i]}</b>` : ''}</button>`; }).join('')}</div></div>`).join('') + `<p class="wie">Die Zahl sagt, ab wie vielen Zielen es die Farbe gibt. Du hast ${n}.</p>`,
+    taten: Object.fromEntries([...HAARE.map((_, i) => [`haar-${i}`, () => { s.haar = i; go.waehl(); farben(s, go); }] as const), ...HAARFARBEN.map((_, i) => [`haarfarbe-${i}`, () => { s.haarfarbe = i; go.waehl(); farben(s, go); }] as const), ...TEILE.flatMap((t) => AB.map((_, i) => [`${t}-${i}`, () => { s.wahl[t] = i; go.waehl(); farben(s, go); }] as const))]),
   });
 }
 

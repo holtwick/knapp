@@ -2,6 +2,19 @@
 
 „Kommt gut an.“ Ein Spiel über die Sekunde davor.
 
+## Was drin ist
+
+- **Vier Wege auf dem Stadtplan:** Zur Schule, Zum Training, Ins Kino und zum Schluss der ganze Schulweg. Jeder hat vier bis sechs Strecken und drei Ziele, der nächste Weg öffnet sich mit der Ankunft.
+- **25 Gefahren und 17 ruhige Fahrten**, zu Fuß, mit dem Rad und mit dem E-Scooter. Bei Gefahr bleibt die Zeit stehen, der Blick wechselt zur anderen Person, danach lässt sich zurückspulen.
+- **Galerie:** erlebte Stellen einzeln wiederholen.
+- **Duell:** zu zweit an einem Handy, je drei Stellen, ohne Zurückspulen.
+- **Crashtest:** Tempo und Bremsen mit einem Dummy ausprobieren, ab einem Ziel.
+- **Seitenwechsel:** selbst am Steuer sitzen, ab zwei Zielen.
+- **Ampel aus:** antippen, wer an der Kreuzung zuerst fährt, ab drei Zielen.
+- **Geht das?** Karten zu Scooter-Regeln, Rad und Schildern.
+- **Gruppenchat:** ab der ersten Handy-Szene, dort beginnt auch die Szene mit Jonas.
+- **Farben:** Rad, Helm, Rucksack, Jacke und Haare. Weitere Farben kommen mit den Zielen dazu.
+
 Die Karten zu den neuen Scooter-Regeln stehen in `src/content/maerz.ts` und wechseln am 1. März 2027 von selbst von „ab“ auf „seit“. Direkt öffnen: `?scooter`, spätere Fassung ansehen: `?scooter&datum=2027-03-01`.
 
 Zwei weitere Stapel für „Geht das?“, Rad und Schilder, stehen in `src/content/karten.ts`. Die Auswahl öffnet sich über den Stadtplan.
@@ -45,7 +58,8 @@ Das Spiel lässt sich als PWA installieren und läuft nach dem ersten Laden ohne
 - `src/sim/kreuzung.ts`: „Ampel aus“. Erzeugt Runden, entscheidet über den Vorrang (Blaulicht, Schild, rechts vor links, Gegenverkehr, Rad neben Abbiegern) und rechnet die Fahrten. Runden mit uneindeutigem Vorrang werden verworfen.
 - `src/sicht.ts`: der Blickwechsel je Szene, von wo bis wo und mit welchen Untertiteln.
 - `src/content/rules.ts`: Regeln mit Paragraf, Link, Gültigkeit und Prüfdatum. Nur nach dem Gesetzestext ändern.
-- `src/content/fahrten.ts`: Texte zu jeder Szene. `wege.ts`: die drei Wege, ihre Mischung und Ziele. `farben.ts`: Farben und ab wann es sie gibt.
+- `src/content/fahrten.ts`: Texte zu jeder Szene. `wege.ts`: die vier Wege, ihre Mischung und Ziele. `farben.ts`: Farben, ab wann es sie gibt, und die Frisuren.
+- An der ersten Straße sitzt zufällig eine Frau oder ein Mann im Auto (`mann` in `Fahrt`). Die abweichenden Texte stehen in `MANN` in `fahrten.ts`.
 - `src/stand.ts`: Spielstand und Freischaltungen. `src/wertung.ts`: was eine Strecke wert war.
 - `src/menue.ts`: Stadtplan, Galerie, Farben, Ankunft, Duell. `src/tafel.ts`: das Blatt über dem Bild.
 - `src/sim/seite.ts`: Seitenwechsel. `src/sim/crash.ts`: Crashtest mit Dummy.

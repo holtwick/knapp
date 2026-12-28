@@ -237,8 +237,11 @@ export function makeDoorCar(): any {
   const p = new Bag(), coat = 0xb5553f, skinTone = 0xc09070;
   for (const s of [-1, 1]) p.soft(0.46, 0.36, 0.12, 0.05, 0x2d3136, s * 0.36, 0.98, 0.3, 0.2).soft(0.2, 0.13, 0.08, 0.035, 0x2d3136, s * 0.35, 1.22, 0.36, 0.12);
   p.soft(1.15, 0.2, 0.12, 0.05, 0x2d3136, 0, 0.98, 1.12, 0.2);
-  p.blob(0.2, 0.2, 0.12, coat, 0.37, 1.0, 0.08).rod([0.37, 1.1, 0.06], [0.37, 1.18, 0.03], 0.05, skinTone, 10).blob(0.08, 0.105, 0.092, skinTone, 0.41, 1.26, -0.01).blob(0.098, 0.11, 0.105, 0xb98a4e, 0.41, 1.29, 0.03).blob(0.08, 0.14, 0.055, 0xb98a4e, 0.42, 1.17, 0.09);
+  p.blob(0.2, 0.2, 0.12, coat, 0.37, 1.0, 0.08).rod([0.37, 1.1, 0.06], [0.37, 1.18, 0.03], 0.05, skinTone, 10).blob(0.08, 0.105, 0.092, skinTone, 0.41, 1.26, -0.01);
   outer.add(p.mesh({ rough: 0.9 }));
+  // Mal sitzt eine Frau da, mal ein Mann
+  const frau = new Bag().blob(0.098, 0.11, 0.105, 0xb98a4e, 0.41, 1.29, 0.03).blob(0.08, 0.14, 0.055, 0xb98a4e, 0.42, 1.17, 0.09).mesh({ rough: 0.9 }), mann = new Bag().blob(0.088, 0.085, 0.098, 0x3a2a20, 0.41, 1.315, 0.018).mesh({ rough: 0.9 });
+  const sitzt = (m: boolean) => { mann.visible = m; frau.visible = !m; }; sitzt(false); outer.add(frau, mann);
   // Innenlicht an: Wer hinschaut, sieht von hinten, dass hier jemand sitzt
   const halo = document.createElement('canvas'); halo.width = halo.height = 64; const hg = halo.getContext('2d')!, hk = hg.createRadialGradient(32, 32, 1, 32, 32, 32); hk.addColorStop(0, 'rgba(255,222,160,.8)'); hk.addColorStop(0.4, 'rgba(255,196,120,.32)'); hk.addColorStop(1, 'rgba(255,180,90,0)'); hg.fillStyle = hk; hg.fillRect(0, 0, 64, 64);
   const cabinLight = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(halo), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); cabinLight.position.set(0.1, 1.27, -0.12); cabinLight.scale.set(1.5, 0.75, 1); outer.add(cabinLight);
@@ -284,7 +287,7 @@ export function makeDoorCar(): any {
     outer.visible = !pov; inside.visible = pov;
     const away = Math.min(1, Math.max(0, (u + 2.6) / 0.9)); phone.position.set(0.37, 0.98 - away * 0.2, -0.36); phone.rotation.x = -0.75 - away * 0.4;
   };
-  return Object.assign(o, { outer, update, glass });
+  return Object.assign(o, { outer, update, glass, sitzt });
 }
 
 /** Der Kombi in der Tordurchfahrt: Rücklichter, Rückfahrlicht und ein Innenraum, durch den sie nach hinten schaut. */

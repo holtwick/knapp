@@ -9,7 +9,7 @@ export const RULES: Rule[] = [{
   satz: 'Wenn ein Auto abbiegen könnte, fahr erst, wenn es dich durchlässt.',
   warum: [
     'Wer abbiegt, muss Räder geradeaus durchlassen. Auch auf dem Radweg daneben.',
-    'Dafür muss sie dich aber sehen. Blinker und langsamer werden heißt nur: Sie biegt ab.',
+    'Dafür muss man dich aber sehen. Blinker und langsamer werden heißt nur: Das Auto biegt ab.',
   ],
   quelle: '§ 9 Abs. 3 StVO',
   link: 'https://www.gesetze-im-internet.de/stvo_2013/__9.html',
@@ -19,7 +19,7 @@ export const RULES: Rule[] = [{
   id: 'autotuer',
   satz: 'Wenn jemand im parkenden Auto sitzt, rechne mit der Tür.',
   warum: [
-    'Wer aussteigt, darf niemanden gefährden. Schauen muss also sie.',
+    'Wer aussteigt, darf niemanden gefährden. Schauen muss also, wer die Tür aufmacht.',
     'Rücklichter an oder ein Kopf hinter der Scheibe heißt: Da sitzt jemand.',
     'Halte zu parkenden Autos eine Türbreite Abstand. Geht das nicht, fahr langsamer.',
   ],
@@ -32,7 +32,7 @@ export const RULES: Rule[] = [{
   satz: 'Wenn du an einem Tor vorbeikommst, rechne mit einem Auto.',
   warum: [
     'Wer aus einer Einfahrt kommt oder rückwärts fährt, darf niemanden gefährden.',
-    'Sieht sie nichts, muss ihr jemand helfen und sie einweisen.',
+    'Wer dabei nichts sieht, muss sich einweisen lassen.',
     'Weißes Licht hinten heißt: Der Rückwärtsgang ist drin.',
   ],
   quelle: '§ 9 Abs. 5 und § 10 StVO',
@@ -266,12 +266,13 @@ export const RULES: Rule[] = [{
   geprueft: '2026-12-28',
 }, {
   id: 'kreisel',
-  satz: 'Wenn du raus willst, zeig es an.',
+  satz: 'Vorfahrt hilft nur, wenn der andere dich sieht.',
   warum: [
-    'Wer im Kreis fährt, hat bei diesen Schildern Vorfahrt.',
+    'Wer im Kreis fährt, hat bei diesen Schildern Vorfahrt. Fährt trotzdem jemand los, hilft nur Bremsen.',
+    'Vor dem Hineinfahren schaust du nach links. Wer schon im Kreis ist, darf zuerst.',
     'Beim Hineinfahren gibst du kein Zeichen, beim Hinausfahren schon.',
   ],
-  quelle: '§ 8 Abs. 1a und § 9 Abs. 1 StVO',
+  quelle: '§ 1 Abs. 1, § 8 Abs. 1a und § 9 Abs. 1 StVO',
   link: 'https://www.gesetze-im-internet.de/stvo_2013/__8.html',
   giltAb: '2013-04-01',
   geprueft: '2026-12-28',

@@ -63,6 +63,7 @@ Jede Szene wird vor dem Hochladen hieran geprüft. Die Punkte stammen aus den R�
 | Das Ergebnis kommt, sobald die Gefahr vorbei ist. Danach bewegt man sich nicht weiter | Auto und Blick |
 | Man steht am Ende nicht auf der Fahrbahn | Auto zu Fuß, Blick |
 | Jede Zeile ist ohne Vorwissen verständlich, Mika kommt nicht vor | Auto und Blick |
+| Texte passen dazu, ob eine Frau oder ein Mann im Auto sitzt | Auto |
 | Keine Ausrufezeichen, keine Jugendsprache, Fragen höchstens acht Wörter | Auto |
 | Regel am Gesetzestext gelesen, mit Paragraf, Link und Prüfdatum | Auto und Lesen |
 | Zahlen im Text sind nachgerechnet | Auto |

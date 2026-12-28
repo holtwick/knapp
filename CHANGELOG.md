@@ -4,6 +4,7 @@ Neueste Tage oben, in Klammern, von wem die Änderung ist.
 
 ## 2026-12-28
 
+- Impressum und Datenschutz, verlinkt vom Startbild, vom Stadtplan und von der Regelseite (Dirk)
 - Besucherzählung mit Plausible auf der Startseite und der Regelseite (Dirk)
 - Sechs Haarfarben zur Wahl (Dirk)
 - Doku aufgeräumt: Überblick "Was drin ist" in der README, Konzept und Szenenplan jetzt unter `docs` (Dirk)

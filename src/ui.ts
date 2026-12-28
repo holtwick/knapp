@@ -1,4 +1,5 @@
 import { type Result, sek } from './wertung';
+import { LINKS } from '../recht';
 
 const el = (html: string) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild as HTMLElement; };
 const root = document.getElementById('ui')!;
@@ -48,7 +49,7 @@ export class UI {
 
   title(go: () => void, neues: { gross: string; text: string; klein: string }, scooter: () => void) {
     this.set(`<div class="mitte oben"><h1 class="titel">Knapp.</h1><p class="start">Kommt gut an.</p></div>
-      <div class="unten"><button class="knopf breit">Losfahren</button><button class="neues">${neues.gross ? `<b>${neues.gross}</b>` : ''}<span>${neues.text}<small>${neues.klein}</small></span></button></div>`);
+      <div class="unten"><button class="knopf breit">Losfahren</button><button class="neues">${neues.gross ? `<b>${neues.gross}</b>` : ''}<span>${neues.text}<small>${neues.klein}</small></span></button><p class="recht">${LINKS}</p></div>`);
     this.on('.neues', scooter); this.on('.knopf', go); this.focus('.knopf');
   }
   /** Das Rad rollt von selbst. Umschauen und Bremsen sind ruhige Tasten, auffällig ist nur das Gespräch. */

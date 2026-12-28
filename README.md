@@ -65,6 +65,8 @@ Das Spiel lässt sich als PWA installieren und läuft nach dem ersten Laden ohne
 
 Besuche zählt Plausible über `data.holtwick.de`. `seo.ts` fügt das Skript beim Build in beide Seiten ein, der Dev-Server lässt es weg.
 
+Impressum und Datenschutz stehen in `recht.ts`. Der Build macht daraus `rechtliches.html`, verlinkt vom Startbild, vom Stadtplan und von der Regelseite. Im Entwicklungsserver gibt es die Seite nicht, zum Ansehen `npm run build` und `npx vite preview`.
+
 ## Eine Szene dazubauen
 
 An der Schulstraße:

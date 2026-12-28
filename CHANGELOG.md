@@ -5,7 +5,7 @@ Neueste Tage oben, in Klammern, von wem die Änderung ist.
 ## 2026-12-28
 
 - Sechs Haarfarben zur Wahl (Dirk)
-- README: Überblick "Was drin ist" (Dirk)
+- Doku aufgeräumt: Überblick "Was drin ist" in der README, Konzept und Szenenplan jetzt unter `docs` (Dirk)
 - Frisuren zur Wahl: Kurz, Zopf, Lang. Beim ersten Start entscheidet der Zufall (Dirk)
 - An der ersten Straße sitzt mal eine Frau, mal ein Mann im Auto, die Texte passen dazu (Dirk)
 - Kreisel: Vor dem Hineinfahren schaut die linke Taste, erst im Kreis gibt sie das Zeichen. Der Blick zählt in der Wertung, die Regel ist neu formuliert (Dirk)

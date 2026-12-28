@@ -71,7 +71,7 @@ Ausprobiert oder überlegt und verworfen: Gefahren während der Fahrt antippen (
 
 Jugendliche haben bei jedem Text ein Veto. Was sie peinlich finden, fliegt raus.
 
-**Fairness gegenüber Minderjährigen:** kein Konto, keine Werbung, keine Käufe, keine Push-Nachrichten, keine öffentlichen Ranglisten. Der Spielstand bleibt auf dem Gerät.
+**Fairness gegenüber Minderjährigen:** kein Konto, keine Werbung, keine Käufe, keine Push-Nachrichten, keine öffentlichen Ranglisten. Der Spielstand bleibt auf dem Gerät. Besuche zählt Plausible über `data.holtwick.de`.
 
 ## Figuren
 
@@ -130,7 +130,7 @@ Bis dahin bleibt `FREIGABE` in `seo.ts` auf `false`, und Suchmaschinen listen di
 - [ ] Szene "Es hat gekracht" von einer Erste-Hilfe-Fachkraft lesen lassen
 - [ ] Test mit drei bis fünf Jugendlichen ohne Erklärung. Ziel: Die meisten spielen freiwillig noch einmal und können sagen, warum die andere Person sie nicht gesehen hat
 - [ ] Flüssiger Lauf auf einem iPhone und einem Android-Handy
-- [ ] Impressum und Datenschutz
+- [ ] Impressum und Datenschutz, mit Hinweis auf die Besucherzählung durch Plausible
 - [ ] Hinweis im Spiel: "Ersetzt keine Fahrschule und keine Rechtsberatung."
 
 Ziel für die Veröffentlichung ist die Zeit vor dem 1. März 2027, wenn sich die Scooter-Regeln ändern.

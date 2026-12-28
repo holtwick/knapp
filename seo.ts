@@ -13,6 +13,14 @@ const TEXT = 'Browserspiel für 10- bis 16-Jährige: mit Rad, E-Scooter und zu F
 const REGELTITEL = 'E-Scooter: neue Regeln ab 1. März 2027';
 const REGELTEXT = 'Was sich am 1. März 2027 für E-Scooter ändert und was verboten bleibt: Gehweg, Radweg, Einbahnstraße, grüner Pfeil, Handy, zu zweit fahren. Mit Bußgeldern und Paragrafen.';
 
+/** Besucherzählung mit Plausible, auf beiden Seiten gleich. */
+const PLAUSIBLE = `<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://data.holtwick.de/js/pa-l9ffLewPLLpTdJYoA5voH.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>`;
+
 const h = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const ld = (o: object) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
 
@@ -67,6 +75,7 @@ p { margin: 0 0 12px; }
 section p, small { margin: 0; }
 a { color: #ffc20e; }
 </style>
+${PLAUSIBLE}
 </head>
 <body>
 <main>
@@ -112,7 +121,8 @@ Quelle: [Bundesgesetzblatt 2026 I Nr. 32](${QUELLE}), nachgelesen am ${GEPRUEFT}
 
 export const seo = (): Plugin => ({
   name: 'seo',
-  transformIndexHtml: (html) => startseite(html),
+  // Der Dev-Server zählt nicht mit, auch nicht beim Testen vom Handy im WLAN.
+  transformIndexHtml: (html, ctx) => startseite(ctx.server ? html : html.replace('</head>', () => `${PLAUSIBLE}\n</head>`)),
   generateBundle() {
     const datei = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source });
     datei(REGELSEITE, regelseite());

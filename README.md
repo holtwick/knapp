@@ -63,6 +63,8 @@ Das Spiel lässt sich als PWA installieren und läuft nach dem ersten Laden ohne
 
 `seo.ts` ergänzt beim Build Titel, Beschreibung, Linkvorschau und strukturierte Daten und erzeugt aus `src/content/maerz.ts` die Seite `scooter-regeln.html`, die ohne JavaScript lesbar ist. Bis zur Freigabe steht dort `FREIGABE = false`, und beide Seiten tragen `noindex`. Mit `true` entfällt es, und `robots.txt`, `sitemap.xml` und `llms.txt` kommen dazu. Zieht das Spiel um, ändert sich nur `SEITE`. Das Vorschaubild ist `public/vorschau.jpg`, 1200 x 630 Pixel.
 
+Besuche zählt Plausible über `data.holtwick.de`. `seo.ts` fügt das Skript beim Build in beide Seiten ein, der Dev-Server lässt es weg.
+
 ## Eine Szene dazubauen
 
 An der Schulstraße:
